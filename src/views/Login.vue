@@ -65,7 +65,7 @@
         </v-card>
         <v-row align="center" justify="center" class="mt-15 mb-5">
           <v-col cols="7">
-            <v-btn color="primary" rounded x-large width="100%">登录</v-btn>
+            <v-btn color="primary" rounded x-large width="100%" to="/home">登录</v-btn>
           </v-col>
 
         </v-row>
@@ -114,7 +114,7 @@
           </v-card>
           <v-row align="center" justify="center" class="mt-15 mb-5">
             <v-col cols="7">
-              <v-btn color="primary" rounded x-large width="100%">登录</v-btn>
+              <v-btn color="primary" rounded x-large width="100%" to="/home">登录</v-btn>
             </v-col>
           </v-row>
         </v-card>
@@ -144,9 +144,7 @@ export default {
         checked: false
       }
     ],
-    rules: {
-      phone: [val => (val || '').length === 11 || '请输入正确的手机号'],
-    }
+
   })
 }
 </script>

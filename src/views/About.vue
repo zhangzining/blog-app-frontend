@@ -16,6 +16,16 @@
           <p>
             一款让你发现美丽的app
           </p>
+          <v-card-text class="text-center">
+            <v-icon size="45">mdi-language-html5</v-icon>
+            <v-icon size="45">mdi-language-javascript</v-icon>
+            <v-icon size="45">mdi-vuejs</v-icon>
+            <v-icon size="45">mdi-vuetify</v-icon>
+
+
+            <v-icon size="45">mdi-language-java</v-icon>
+            <v-icon size="45">mdi-centos</v-icon>
+          </v-card-text>
 
         </v-card>
       </v-col>

@@ -1,38 +1,51 @@
 <template>
+  <div>
 
+      <router-view ></router-view>
 
+    <v-bottom-navigation
+        :value="value"
+        color="primary"
+        fixed
+    >
+      <v-btn>
+        <span>首页</span>
 
-  <v-bottom-navigation v-model="value">
-    <v-btn value="recent">
-      <span>Recent</span>
+        <v-icon>mdi-home-outline</v-icon>
+      </v-btn>
 
-      <v-icon>mdi-history</v-icon>
-    </v-btn>
+      <v-btn>
+        <span>发现</span>
 
-    <v-btn value="favorites">
-      <span>Favorites</span>
+        <v-icon>mdi-earth</v-icon>
+      </v-btn>
 
-      <v-icon>mdi-heart</v-icon>
-    </v-btn>
+      <v-btn>
+        <v-icon color="primary" size="45" >mdi-plus-circle</v-icon>
+      </v-btn>
 
-    <v-btn value="nearby">
-      <span>Nearby</span>
+      <v-btn>
+        <span>肤质</span>
 
-      <v-icon>mdi-map-marker</v-icon>
-    </v-btn>
-  </v-bottom-navigation>
+        <v-icon>mdi-face-woman-shimmer-outline</v-icon>
+      </v-btn>
+      <v-btn>
+        <span>我的</span>
+
+        <v-icon>mdi-account-outline</v-icon>
+      </v-btn>
+    </v-bottom-navigation>
+  </div>
 </template>
 
 <script>
-  export default {
-    name: 'Home',
+export default {
+  name: 'Home',
 
-    components: {
-
-    },
-    data:()=>({
-      pageIndex:0,
-
-    })
-  }
+  components: {},
+  data: () => ({
+    pageIndex: 0,
+    value: 0,
+  })
+}
 </script>

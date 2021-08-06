@@ -1,7 +1,7 @@
 import Axios from 'axios'
 import qs from 'qs'
 import store from '../store'
-import urlconfig from "../../../zhuangdian1/src/urlconfig";
+import urlconfig from "../urlconfig";
 
 let ajax = Axios.create({
   baseURL: urlconfig.baseUrl,

@@ -7,8 +7,13 @@ Vue.use(VueRouter)
 const routes = [
   {path: '/', name: 'EntryShow', component: () => import("../views/EntryShow.vue")},
   {path: '/open', name: 'Opening', component: () => import("../views/Opening.vue")},
-  {path: '/home', name: 'Home', component: () => import("../views/Home.vue")},
+  {path: '/home', name: 'Home', component: () => import("../views/Home.vue"),
+    children:[
+      {path:'index',name: 'Index',component: ()=> import("../views/Index.vue")}
+    ]
+  },
   {path: '/about', name: 'About', component: () => import("../views/About.vue")},
+  {path: '/search', name: 'Search', component: () => import("../views/Search.vue")},
 
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
