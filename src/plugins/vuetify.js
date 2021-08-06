@@ -5,6 +5,14 @@ Vue.use(Vuetify);
 
 export default new Vuetify({
   icons: {
-    iconfont: 'fa4'
+    iconfont: 'mdi'
+  },
+  theme: {
+    themes: {
+      light: {
+        primary: '#B26AFC',
+        secondary: '#DCBEFB'
+      },
+    },
   },
 });

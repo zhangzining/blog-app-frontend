@@ -8,6 +8,8 @@ import ajax from "./util/ajax";
 Vue.config.productionTip = false
 Vue.prototype.$http = ajax
 
+import './css/index.css'
+
 new Vue({
   router,
   store,
