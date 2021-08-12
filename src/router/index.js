@@ -7,13 +7,22 @@ Vue.use(VueRouter)
 const routes = [
   {path: '/', name: 'EntryShow', component: () => import("../views/EntryShow.vue")},
   {path: '/open', name: 'Opening', component: () => import("../views/Opening.vue")},
-  {path: '/home', name: 'Home', component: () => import("../views/Home.vue"),
+  {path: '/home', name: 'Home', component: () => import("../views/Home.vue"), redirect:'/home/index',
     children:[
-      {path:'index',name: 'Index',component: ()=> import("../views/Index.vue")}
+      {path:'index',name: 'Index',component: ()=> import("../views/Index.vue")},
+      {path:'discover',name: 'Discover',component: ()=> import("../views/Discover.vue")},
+      {path:'skin',name: 'Skin',component: ()=> import("../views/Skin.vue")},
+      {path:'mine',name: 'Mine',component: ()=> import("../views/Mine.vue")},
     ]
   },
   {path: '/about', name: 'About', component: () => import("../views/About.vue")},
   {path: '/search', name: 'Search', component: () => import("../views/Search.vue")},
+
+  {path: '/newArticle', name: 'NewArticle', component: () => import("../views/newArticle.vue")},
+  {path: '/newTopic', name: 'NewTopic', component: () => import("../views/NewTopic.vue")},
+  {path: '/newReview', name: 'NewReview', component: () => import("../views/NewReview.vue")},
+  // {path: '/newNote', name: 'NewNote', component: () => import("../views/NewNote.vue")},
+  {path: '/skinTest', name: 'SkinTest', component: () => import("../views/SkinTest.vue")},
 
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},

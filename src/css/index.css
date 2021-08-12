@@ -17,3 +17,18 @@ html,body{
 .radius-4 {
     border-radius: 4px;
 }
+.full-padding{
+    padding: 1000px;
+}
+.full-margin{
+    margin: 1000px;
+}
+#fileInput {
+    display: none;
+}
+.img-preview{
+    max-width: 150px;
+}
+.border-1px-grey{
+    border-bottom: #E0E0E0 solid 1px;
+}

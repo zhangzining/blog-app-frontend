@@ -22,7 +22,7 @@
       </v-btn>
 
     </v-app-bar>
-    <v-container class="carousel-bg pt-15 pb-1">
+      <v-container class="carousel-bg pt-15 pb-1">
       <v-carousel
           :continuous="true"
           cycle
@@ -68,6 +68,8 @@
       </v-carousel>
       </v-container>
     <v-container class="pt-0">
+      <v-card-title class="py-2">为你推荐</v-card-title>
+      <v-divider></v-divider>
       <v-row  v-for="j in 10" :key="j" class="my-2">
         <v-col cols="12">
           <v-card >
