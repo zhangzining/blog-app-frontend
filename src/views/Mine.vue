@@ -7,7 +7,7 @@
         align="center"
         height="60px"
     >
-      <v-btn icon>
+      <v-btn icon to="/setting">
         <v-icon>mdi-cog-outline</v-icon>
       </v-btn>
       <span class="mx-auto">我的</span>
@@ -29,7 +29,7 @@
         <v-col cols="8">
           <div class="text-h6 font-weight-bold" >{{username}}</div>
           <div class="text-subtitle-1">轻耐|轻耐|轻耐|轻耐</div>
-          <v-row no-gutters justify="around" >
+          <v-row no-gutters  >
             <v-col cols="auto" class="text-center">
               <div class="text-subtitle-2">关注</div>
               <div class="text-subtitle-2 font-weight-bold">1000W</div>
@@ -47,7 +47,7 @@
       </v-row>
       <v-divider class="mt-3"></v-divider>
 <!--      三个大icon-->
-      <v-row justify="around" class="my-3">
+      <v-row  class="my-3">
         <v-col cols="4" class="text-center">
           <v-btn icon>
             <svg id="组_420" data-name="组 420" xmlns="http://www.w3.org/2000/svg" width="29.234" height="29.233" viewBox="0 0 29.234 29.233">

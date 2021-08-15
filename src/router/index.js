@@ -27,6 +27,8 @@ const routes = [
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
   {path: '/forget', name: 'Forget', component: () => import('../views/Forget.vue')},
+
+  {path: '/setting', name: 'Setting', component: () => import('../views/Setting.vue')},
   // {path: '/space', component: () => import('../views/Space.vue'),meta: {auth: true}}, // auth true
   // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true
   // {path: '/item/:itemid', component: () => import('../views/Item.vue'),meta: {auth: true}}, // auth true

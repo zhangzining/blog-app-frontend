@@ -1,7 +1,7 @@
 <template>
   <v-main>
     <!--    step 0 开屏页-->
-    <v-container v-if="firstTime">
+    <v-container v-if="!scores">
       <v-row align="center" justify="center" class="mt-15">
         <v-spacer></v-spacer>
         <v-col cols="auto">
@@ -24,9 +24,9 @@
         fixed
         align="center"
         height="60px"
-        v-if="!firstTime"
+        v-if="scores"
     >
-      <v-btn elevation="0" class="px-1" rounded @click="">
+      <v-btn elevation="0" class="px-1" rounded to="/skinTest">
         再测一次
       </v-btn>
       <span class="mx-auto">{{username}}</span>
@@ -35,7 +35,7 @@
       </v-btn>
 
     </v-app-bar>
-    <v-container v-if="!firstTime">
+    <v-container v-if="scores">
 
     </v-container>
 
@@ -46,11 +46,15 @@
 export default {
   name: "Skin",
   data: () => ({
-    firstTime: true,
+    scores:undefined,
     username:'斑斑驳驳'
 
   }),
   methods:{
+
+  },
+  mounted() {
+    this.scores = this.$store.getters.getScores
 
   }
 }

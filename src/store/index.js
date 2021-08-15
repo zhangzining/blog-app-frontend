@@ -1,23 +1,25 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
+import {levels} from "../util/skinTestQuestions";
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
   state: {
     token: '',
+    username: '',
     nickname: '',
-    createtime: '',
-    gender: '',
+    gender: 1,
+    birthday:'1999-09-03',
     rank: '',
     status: '',
-    username: '',
     uuid: '',
     remember: '',
     avatarpath: '',
     avatarcolor: '',
     email: '',
     description: '',
+    scores:[14,34,44,74]
   },
   mutations: {
     setToken(state, token) {
@@ -65,6 +67,9 @@ export default new Vuex.Store({
       state.gender = 0
       state.description = ''
       window.localStorage.removeItem("token")
+    },
+    setScore(state,scores){
+      state.scores = scores
     }
   },
   getters: {
@@ -73,6 +78,22 @@ export default new Vuex.Store({
     },
     hasProfile:(state)=>{
       return state.email !== '' && state.gender !== 0
+    },
+    getScores:(state)=>{
+      if (state.scores){
+        let nodes = []
+        for (let i = 0; i < state.scores.length; i++) {
+          for (let j = 0; j < levels[i].length; j++) {
+            if (state.scores[i] < levels[i][j].level){
+              nodes[i] = levels[i][j]
+              break
+            }
+          }
+        }
+        return nodes
+      }else{
+        return undefined
+      }
     }
   },
 
