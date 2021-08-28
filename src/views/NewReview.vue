@@ -1,13 +1,123 @@
 <template>
+  <v-main>
+    <v-app-bar
+        class="pt-1"
+        flat
+        fixed
+        align="center"
+        height="60px"
+        color="secondary"
+    >
 
+      <v-btn icon @click="$router.back()">
+        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
+      </v-btn>
+      <v-card-title>
+        产品点评
+      </v-card-title>
+      <v-btn icon class="ml-auto">
+        <v-icon color="lighten-1" size="30">mdi-check</v-icon>
+      </v-btn>
+
+    </v-app-bar>
+    <v-container class="mt-15">
+      <v-row>
+        <v-col class="py-0">
+          <v-text-field
+              label="标题"
+              hint="不超过30字"
+          ></v-text-field>
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col class="py-0">
+          <v-combobox
+              v-model="selected"
+              clearable
+              :items="items"
+              label="选择产品"
+          >
+          </v-combobox>
+        </v-col>
+      </v-row>
+    </v-container>
+    <v-container>
+      <quill-editor
+          v-model="content"
+          :options="editorOption"
+          class="editor"
+          ref="myQuillEditor"
+      />
+    </v-container>
+
+
+  </v-main>
 </template>
 
 <script>
+import {baseUrl, imgPrefixUrl} from "../myConfig";
+import {Quill} from "vue-quill-editor";
+import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
+
+Quill.register("modules/ImageExtend", ImageExtend);
+
 export default {
-  name: "NewReview"
+  name: "NewReview",
+  data:()=>({
+    chips: [],
+    selected:'',
+    items:['海飞丝','康王'],
+    content: '',
+    // 富文本框参数设置
+    editorOption: {
+      modules: {
+        ImageExtend: {
+          loading: true,
+          name: "img",
+          size: 5,
+          action: baseUrl + "file/saveImageFD",
+          accept: "image/jpg, image/png, image/gif, image/jpeg",
+          response: (res) => {
+            console.log(res)
+            return baseUrl + imgPrefixUrl + res;
+          },
+          headers: (xhr) => {
+            xhr.setRequestHeader("Authorization", "");
+          },
+          sizeError: () => {
+            alert("图片大小超过 5 M");
+          },
+
+        },
+        toolbar: {
+          container: [
+            [{'size': ['small', false, 'large']}],
+            ['bold', 'italic'],
+            [{'header': 1}, {'header': 2}],
+            [{'list': 'ordered'}, {'list': 'bullet'}],
+            [{'color': []}, {'background': []}],
+            [{'align': []}],
+            ['clean'],
+            ["image", "video"]
+          ],
+          handlers: {
+            image: function () {
+              QuillWatch.emit(this.quill.id);
+            },
+          },
+
+        },
+      }
+    }
+  }),
+  methods:{
+  }
+
 }
 </script>
 
 <style scoped>
-
+.editor{
+  height: 300px;
+}
 </style>

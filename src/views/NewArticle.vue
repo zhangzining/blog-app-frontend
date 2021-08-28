@@ -13,7 +13,7 @@
         <v-icon color="lighten-1">mdi-arrow-left</v-icon>
       </v-btn>
       <v-card-title>
-        新建文章
+        心得笔记
       </v-card-title>
       <v-btn icon class="ml-auto">
         <v-icon color="lighten-1" size="30">mdi-check</v-icon>
@@ -25,7 +25,7 @@
         <v-col class="py-0">
           <v-text-field
               label="标题"
-              hint="不超过20字"
+              hint="不超过30字"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -41,7 +41,6 @@
           >
             <template v-slot:selection="{ attrs, item, select, selected }">
               <v-chip
-                  small
                   v-bind="attrs"
                   :input-value="selected"
                   close
@@ -70,73 +69,68 @@
 </template>
 
 <script>
-import { Quill,quillEditor } from 'vue-quill-editor'
-import ImageResize from 'quill-image-resize-module'
-import {container, ImageExtend, QuillWatch} from 'quill-image-extend-module'
+import {baseUrl, imgPrefixUrl} from "../myConfig";
+import {Quill} from "vue-quill-editor";
+import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
 
-Quill.register('modules/ImageExtend', ImageExtend)
-Quill.register('modules/imageResize', ImageResize)
+Quill.register("modules/ImageExtend", ImageExtend);
 
 export default {
   name: "newArticle",
-  components: {quillEditor},
-  data:()=>({
-    chips: ['Programming', 'Playing video games', 'Watching movies', 'Sleeping'],
+  data: () => ({
+    chips: [],
 
+    imgBaseUrl: '',
     content: '',
     // 富文本框参数设置
     editorOption: {
       modules: {
-        history: {
-          delay: 1000,
-          maxStack: 50,
-          userOnly: false
-        },
-        imageResize: {
-          modules: [ 'Resize', 'DisplaySize', 'Toolbar' ]
-        },
         ImageExtend: {
-          name: 'img',
-          size: 2,  // 单位为M, 1M = 1024KB
-          action: '',
-          headers: (xhr) => {
-          },
+          loading: true,
+          name: "img",
+          size: 5,
+          action: baseUrl + "file/saveImageFD",
+          accept: "image/jpg, image/png, image/gif, image/jpeg",
           response: (res) => {
-            return res.info
-          }
+            console.log(res)
+            return baseUrl + imgPrefixUrl + res;
+          },
+          headers: (xhr) => {
+            xhr.setRequestHeader("Authorization", "zhuangdian eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6IjhhYzRkNWM1YWUwODRhMTg5NDM3NGFmOGM0YzI1MTFkIiwiZXhwIjoxNjMwNjU4NDQ4fQ.rfwoWnpNiMhJjtl68YiHQPsJlpnvu6T-wUFoYneveNY");
+          },
+          sizeError: () => {
+            alert("图片大小超过 5 M");
+          },
+
         },
         toolbar: {
-          container:[
-            [{ 'size': ['small', false, 'large'] }],
+          container: [
+            [{'size': ['small', false, 'large']}],
             ['bold', 'italic'],
-            [{ 'header': 1 }, { 'header': 2 }],
-            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-            ['link', 'image'],
-            [{ 'color': [] }, { 'background': [] }],
-            [{ 'align': [] }],
-            ['clean']
+            [{'header': 1}, {'header': 2}],
+            [{'list': 'ordered'}, {'list': 'bullet'}],
+            [{'color': []}, {'background': []}],
+            [{'align': []}],
+            ['clean'],
+            ["image", "video"]
           ],
           handlers: {
-            'image': function () {
-              QuillWatch.emit(this.quill.id)
-            }
-          }
-        }
+            image: function () {
+              QuillWatch.emit(this.quill.id);
+            },
+          },
+
+        },
       }
     }
   }),
-  methods:{
-    remove (item) {
-      this.chips.splice(this.chips.indexOf(item), 1)
-      this.chips = [...this.chips]
-    },
-  }
+  methods: {}
 
 }
 </script>
 
 <style scoped>
-.editor{
-  height: 500px;
+.editor {
+  height: 300px;
 }
 </style>

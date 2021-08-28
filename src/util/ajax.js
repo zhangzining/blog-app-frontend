@@ -1,11 +1,11 @@
 import Axios from 'axios'
 import qs from 'qs'
 import store from '../store'
-import urlconfig from "../urlconfig";
+import {baseUrl,timeOut} from "../myConfig";
 
 let ajax = Axios.create({
-  baseURL: urlconfig.baseUrl,
-  timeout: urlconfig.timeout
+  baseURL: baseUrl,
+  timeout: timeOut
 
 })
 ajax.interceptors.request.use(config => {

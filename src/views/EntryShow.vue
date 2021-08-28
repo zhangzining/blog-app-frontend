@@ -9,23 +9,28 @@
 <script>
 export default {
   name: "EntryShow",
-  mounted(){
-    setTimeout(()=>{
-      this.$router.push("/open")
-    },2000)
+  mounted() {
+    setTimeout(() => {
+      this.$router.replace("/open")
+    }, 2000)
+
+    // window.open ('index.html', 'newwindow', 'top=0, left=0, toolbar=no, menubar=no, scrollbars=no, resizable=no,location=no, status=no')
+
   }
 }
 </script>
 
 <style scoped>
-.entry_whole_bg{
-  background-image:linear-gradient(#ca90fe,#d9b5ff);
+.entry_whole_bg {
+  background-image: linear-gradient(#ca90fe, #d9b5ff);
 }
-.entry_whole_div{
+
+.entry_whole_div {
   height: 100%;
-  width:100%;
+  width: 100%;
 }
-.entry_index_bgimg{
+
+.entry_index_bgimg {
   position: absolute;
   background-image: url("../assets/index.png");
   height: 144px;
@@ -35,7 +40,8 @@ export default {
   margin-left: -72px;
   margin-top: -72px;
 }
-.entry_index_bglogo{
+
+.entry_index_bglogo {
   position: absolute;
   background-image: url("../assets/index-logo.png");
   height: 104px;

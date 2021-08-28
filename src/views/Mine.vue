@@ -28,7 +28,8 @@
         </v-col>
         <v-col cols="8">
           <div class="text-h6 font-weight-bold" >{{username}}</div>
-          <div class="text-subtitle-1">轻耐|轻耐|轻耐|轻耐</div>
+          <div class="text-subtitle-2" v-if="scores">{{scores[0].type}}|{{scores[1].type}}<br>{{scores[2].type}}|{{scores[3].type}}</div>
+          <div class="text-subtitle-2" v-else>未进行肤质测试</div>
           <v-row no-gutters  >
             <v-col cols="auto" class="text-center">
               <div class="text-subtitle-2">关注</div>
@@ -47,8 +48,8 @@
       </v-row>
       <v-divider class="mt-3"></v-divider>
 <!--      三个大icon-->
-      <v-row  class="my-3">
-        <v-col cols="4" class="text-center">
+      <v-row  class="mt-3">
+        <v-col cols="4" class="text-center" @click="index=1">
           <v-btn icon>
             <svg id="组_420" data-name="组 420" xmlns="http://www.w3.org/2000/svg" width="29.234" height="29.233" viewBox="0 0 29.234 29.233">
               <path id="路径_916" data-name="路径 916" d="M-1869.647,8705.169c-.911,0-1.754,5.249-1.754,5.249s-4.944-.3-5.179.571,4.241,2.916,4.241,2.916-2.562,5.771-1.889,6.384,4.581-3.929,4.581-3.929,3.771,4.543,4.492,3.929-1.61-6.384-1.61-6.384,5.218-2.045,4.97-2.916-5.963-.571-5.963-.571S-1868.736,8705.169-1869.647,8705.169Z" transform="translate(1883.911 -8697.931)" fill="#ebd8ff"/>
@@ -57,7 +58,7 @@
           </v-btn>
           <div class="subtitle-2">收藏</div>
         </v-col>
-        <v-col cols="4" class="text-center">
+        <v-col cols="4" class="text-center" @click="index=2">
           <v-btn icon>
             <svg id="组_419" data-name="组 419" xmlns="http://www.w3.org/2000/svg" width="28.487" height="29.143" viewBox="0 0 28.487 29.143">
               <circle id="椭圆_97" data-name="椭圆 97" cx="6.088" cy="6.088" r="6.088" transform="translate(9.98 3.459)" fill="#ebd8ff"/>
@@ -66,7 +67,7 @@
           </v-btn>
           <div class="subtitle-2">关注</div>
         </v-col>
-        <v-col cols="4" class="text-center">
+        <v-col cols="4" class="text-center" @click="index=3">
           <v-btn icon>
             <svg id="组_417" data-name="组 417" xmlns="http://www.w3.org/2000/svg" width="29.049" height="29.089" viewBox="0 0 29.049 29.089">
               <rect id="矩形_339" data-name="矩形 339" width="14.864" height="8.175" transform="translate(6.689 7.432)" fill="#ebd8ff"/>
@@ -77,15 +78,29 @@
         </v-col>
       </v-row>
     </v-container>
+    <favourites v-if="index===1"></favourites>
+    <subscribes v-if="index===2"></subscribes>
+    <Publications v-if="index===3"></Publications>
   </v-main>
 </template>
 
 <script>
+import Subscribes from "../components/Subscribes";
+import Favourites from "../components/Favourites";
+import Publications from "../components/Publications";
+
 export default {
   name: "Mine",
+  components: {Subscribes,Favourites,Publications},
   data:()=>({
-    username:"斑斑驳驳"
-  })
+    username:"斑斑驳驳",
+    scores:undefined,
+    index:0,
+  }),
+  mounted() {
+    this.scores = this.$store.getters.getScores
+
+  }
 }
 </script>
 

@@ -249,9 +249,10 @@
           </v-tabs-items>
         </v-col>
       </v-row>
-
-
     </v-container>
+    <div  v-if="step===3" class="bottom-hint">
+      <p class=" text-caption text-center grey--text">该测试由权威皮肤科医生Dr.ZhangYanwen提供支持</p>
+    </div>
 
     <!--    退出的提示-->
     <v-overlay :value="quitOverlay">
@@ -458,5 +459,9 @@ export default {
 </script>
 
 <style scoped>
-
+.bottom-hint{
+  position: absolute;
+  bottom: 15px;
+width: 100%;
+}
 </style>

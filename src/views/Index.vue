@@ -28,7 +28,7 @@
           cycle
           :show-arrows="false"
           hide-delimiter-background
-          delimiter-icon="mdi-minus"
+          delimiter-icon="mdi-square-medium"
           height="220"
           interval="4000"
           v-model="model"

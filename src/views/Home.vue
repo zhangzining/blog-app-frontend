@@ -9,28 +9,28 @@
         fixed
         :value="pageIndex"
     >
-      <v-btn @click="toPage('/home/index',0)">
+      <v-btn min-width="75"   @click="toPage('/home/index',0)">
         <span>首页</span>
 
         <v-icon>mdi-home-outline</v-icon>
       </v-btn>
 
-      <v-btn @click="toPage('/home/discover',1)">
+      <v-btn min-width="75"   @click="toPage('/home/discover',1)">
         <span>发现</span>
 
         <v-icon>mdi-earth</v-icon>
       </v-btn>
 
-      <v-btn>
+      <v-btn min-width="75"  >
         <v-icon color="primary" size="45"  @click.stop="showOverlay()">mdi-plus-circle</v-icon>
       </v-btn>
 
-      <v-btn @click="toPage('/home/skin',2)">
+      <v-btn min-width="75"   @click="toPage('/home/skin',2)">
         <span>肤质</span>
 
         <v-icon>mdi-face-woman-shimmer-outline</v-icon>
       </v-btn>
-      <v-btn @click="toPage('/home/mine',3)">
+      <v-btn  min-width="75"  @click="toPage('/home/mine',3)">
         <span>我的</span>
 
         <v-icon>mdi-account-outline</v-icon>
@@ -86,7 +86,7 @@ export default {
   methods:{
     toPage(r,index){
       if (this.$route.path!==r){
-        this.$router.push(r)
+        this.$router.replace(r)
       }
       this.value = index
     },
@@ -111,3 +111,8 @@ export default {
 
 }
 </script>
+<style scoped>
+.small-bottom-item{
+  min-width: 75px !important;
+}
+</style>

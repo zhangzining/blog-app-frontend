@@ -8,18 +8,18 @@ export default new Vuex.Store({
   state: {
     token: '',
     username: '',
-    nickname: '',
-    gender: 1,
+    nickname: 'zzzzn',
+    gender: '1',
     birthday:'1999-09-03',
     rank: '',
     status: '',
-    uuid: '',
+    uid: '',
     remember: '',
     avatarpath: '',
     avatarcolor: '',
     email: '',
     description: '',
-    scores:[14,34,44,74]
+    scores:[44,60,40,74]
   },
   mutations: {
     setToken(state, token) {
@@ -38,7 +38,7 @@ export default new Vuex.Store({
       state.gender = data.gender
       state.rank = data.rank
       state.status = data.status
-      state.uuid = data.uuid
+      state.uid = data.uid
       state.createtime = data.createtime
       state.token = data.token
       state.avatarcolor = data.avatarcolor
@@ -60,11 +60,11 @@ export default new Vuex.Store({
       state.gender = ''
       state.rank = ''
       state.status = ''
-      state.uuid = ''
+      state.uid = ''
       state.createtime = ''
       state.token = ''
       state.email = ''
-      state.gender = 0
+      state.gender = '0'
       state.description = ''
       window.localStorage.removeItem("token")
     },
@@ -84,7 +84,7 @@ export default new Vuex.Store({
         let nodes = []
         for (let i = 0; i < state.scores.length; i++) {
           for (let j = 0; j < levels[i].length; j++) {
-            if (state.scores[i] < levels[i][j].level){
+            if (state.scores[i] <= levels[i][j].level){
               nodes[i] = levels[i][j]
               break
             }
@@ -94,7 +94,8 @@ export default new Vuex.Store({
       }else{
         return undefined
       }
-    }
+    },
+
   },
 
 

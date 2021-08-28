@@ -12,10 +12,10 @@
       </v-row>
       <v-row align="center" justify="center" class="mt-15">
         <v-col cols="7" class="mt-10">
-          <v-btn color="primary" rounded x-large width="100%" to="Register">注册</v-btn>
+          <v-btn color="primary" rounded x-large width="100%" to="Register" replace>注册</v-btn>
         </v-col>
         <v-col cols="7" class="mt-5">
-          <v-btn color="secondary" rounded x-large width="100%" to="Login">登录</v-btn>
+          <v-btn color="secondary" rounded x-large width="100%" to="Login" replace>登录</v-btn>
         </v-col>
       </v-row>
     </v-container>
