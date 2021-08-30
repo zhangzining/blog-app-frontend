@@ -1,7 +1,6 @@
 <template>
   <v-main>
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"
@@ -82,7 +81,7 @@ export default {
             return baseUrl + imgPrefixUrl + res;
           },
           headers: (xhr) => {
-            xhr.setRequestHeader("Authorization", "");
+            xhr.setRequestHeader("Authorization", window.localStorage.getItem("token"));
           },
           sizeError: () => {
             alert("图片大小超过 5 M");

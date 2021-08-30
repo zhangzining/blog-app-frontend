@@ -1,7 +1,6 @@
 <template>
   <v-main>
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"
@@ -96,7 +95,7 @@ export default {
             return baseUrl + imgPrefixUrl + res;
           },
           headers: (xhr) => {
-            xhr.setRequestHeader("Authorization", "zhuangdian eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6IjhhYzRkNWM1YWUwODRhMTg5NDM3NGFmOGM0YzI1MTFkIiwiZXhwIjoxNjMwNjU4NDQ4fQ.rfwoWnpNiMhJjtl68YiHQPsJlpnvu6T-wUFoYneveNY");
+            xhr.setRequestHeader("Authorization", window.localStorage.getItem("token"));
           },
           sizeError: () => {
             alert("图片大小超过 5 M");

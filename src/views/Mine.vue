@@ -11,7 +11,7 @@
         <v-icon>mdi-cog-outline</v-icon>
       </v-btn>
       <span class="mx-auto">我的</span>
-      <v-btn icon>
+      <v-btn icon to="/messages">
         <v-icon>mdi-message-text-outline</v-icon>
       </v-btn>
     </v-app-bar>
@@ -22,7 +22,7 @@
         <v-col cols="4">
           <v-avatar size="85" color="grey lighten-3" >
             <img
-                src="../assets/avatar.svg"
+                :src="$store.getters.getAvatar"
             >
           </v-avatar>
         </v-col>

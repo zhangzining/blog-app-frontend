@@ -51,7 +51,7 @@
         <v-col cols="auto">
           <v-avatar size="85" color="grey lighten-3" >
             <img
-                src="../assets/avatar.svg"
+                :src="$store.getters.getAvatar"
             >
           </v-avatar>
         </v-col>

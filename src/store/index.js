@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
 import {levels} from "../util/skinTestQuestions";
+import {baseUrl,imgPrefixUrl} from "../myConfig";
 
 Vue.use(Vuex)
 
@@ -15,8 +16,7 @@ export default new Vuex.Store({
     status: '',
     uid: '',
     remember: '',
-    avatarpath: '',
-    avatarcolor: '',
+    avatar: '706bb34e458c4effa6cbeb1d1.jpg',
     email: '',
     description: '',
     scores:[44,60,40,74]
@@ -24,10 +24,6 @@ export default new Vuex.Store({
   mutations: {
     setToken(state, token) {
       state.token = token
-    },
-    setAvatar(state, data) {
-      state.avatarpath = data.filepath
-      state.avatarcolor = data.color
     },
     getCachedToken(state) {
       state.token = window.localStorage.getItem("token") ? window.localStorage.getItem("token") : state.token
@@ -41,8 +37,7 @@ export default new Vuex.Store({
       state.uid = data.uid
       state.createtime = data.createtime
       state.token = data.token
-      state.avatarcolor = data.avatarcolor
-      state.avatarpath = data.avatarpath
+      state.avatar = data.avatar
       state.description = data.description?data.description:''
       state.email = data.email?data.email:''
     },
@@ -95,7 +90,9 @@ export default new Vuex.Store({
         return undefined
       }
     },
-
+    getAvatar:(state)=>{
+      return baseUrl+imgPrefixUrl+state.avatar
+    }
   },
 
 

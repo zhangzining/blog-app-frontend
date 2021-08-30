@@ -39,7 +39,7 @@
                   <v-list-item-title>妆典账号</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item class="ml-4">
+              <v-list-item class="ml-4" to="/setting/ChangePhone">
                 <v-list-item-icon>
                   <v-icon >
                     mdi-cellphone
@@ -49,7 +49,7 @@
                   <v-list-item-title>手机号码</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item class="ml-4">
+              <v-list-item class="ml-4" to="/setting/changeEmail">
                 <v-list-item-icon>
                   <v-icon >
                     mdi-mailbox-open-outline
@@ -59,7 +59,7 @@
                   <v-list-item-title>绑定邮箱</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item class="ml-4">
+              <v-list-item class="ml-4" to="/setting/changePassword">
                 <v-list-item-icon>
                   <v-icon >
                     mdi-lock-outline

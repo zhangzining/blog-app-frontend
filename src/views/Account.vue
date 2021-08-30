@@ -16,7 +16,11 @@
           妆典账号
         </div>
       </v-col>
-      <v-col cols="4"></v-col>
+      <v-col cols="4" class="text-right pr-0">
+        <v-btn icon @click="commit" >
+          <v-icon color="primary" size="30">mdi-check</v-icon>
+        </v-btn>
+      </v-col>
     </v-app-bar>
     <v-container class="mt-15 pa-0">
       <v-row justify="center" class="mt-5">
@@ -32,7 +36,7 @@
                   <v-col cols="auto" class="ml-auto" @click="overlay=true">
                     <v-avatar size="85" color="grey lighten-3">
                       <img
-                          src="../assets/avatar.svg"
+                          :src="getAvatarPath"
                       >
                     </v-avatar>
                   </v-col>
@@ -46,7 +50,7 @@
                 <v-list-item-content>
                   <v-row>
                     <v-col cols="auto">昵称</v-col>
-                    <v-col cols="auto" class="ml-auto">{{ data.nickname === '' ? '未设置' : data.nickname }}</v-col>
+                    <v-col cols="auto" class="ml-auto">{{ getNickname }}</v-col>
                   </v-row>
                 </v-list-item-content>
               </template>
@@ -56,12 +60,8 @@
                   <v-text-field
                       label="修改昵称"
                       counter="25"
+                      v-model="modifyingData.nickname"
                   >
-                    <template v-slot:append-outer>
-                      <v-btn icon>
-                        <v-icon color="primary" size="35">mdi-check</v-icon>
-                      </v-btn>
-                    </template>
                   </v-text-field>
                 </v-list-item-content>
               </v-list-item>
@@ -80,25 +80,19 @@
               <v-list-item>
                 <v-list-item-content>
                   <v-row justify="center">
-                    <v-col cols="auto" class="ml-15">
-                      <v-avatar size="55" :color="data.gender==='0'?'primary':'grey lighten-2'"
-                                @click="data.gender='0'">
+                    <v-col cols="auto" class="mr-10">
+                      <v-avatar size="55" :color="modifyingData.gender==='0'?'primary':'grey lighten-2'"
+                                @click="modifyingData.gender='0'">
                         <span class="white--text">男</span>
                       </v-avatar>
                     </v-col>
                     <v-col cols="auto">
-                      <v-avatar size="55" :color="data.gender==='1'?'pink accent-1':'grey lighten-2'"
-                                @click="data.gender='1'">
+                      <v-avatar size="55" :color="modifyingData.gender==='1'?'pink accent-1':'grey lighten-2'"
+                                @click="modifyingData.gender='1'">
                         <span class="white--text">女</span>
                       </v-avatar>
                     </v-col>
-                    <v-col cols="auto" class="px-0">
-                      <v-avatar size="55" color="white">
-                        <v-btn icon>
-                          <v-icon color="primary" size="35">mdi-check</v-icon>
-                        </v-btn>
-                      </v-avatar>
-                    </v-col>
+
                   </v-row>
                 </v-list-item-content>
               </v-list-item>
@@ -109,28 +103,22 @@
                 <v-list-item-content>
                   <v-row>
                     <v-col cols="auto">出生年月</v-col>
-                    <v-col cols="auto" class="ml-auto">{{ data.birthday === '' ? '未设置' : data.birthday }}</v-col>
+                    <v-col cols="auto" class="ml-auto">{{ modifyingData.birthday === '' ? '未设置' : modifyingData.birthday }}</v-col>
                   </v-row>
                 </v-list-item-content>
               </template>
               <v-list-item>
                 <v-container>
                   <v-row justify="center" class="mt-0">
-                    <v-date-picker v-model="data.birthday" no-title
+                    <v-date-picker v-model="modifyingData.birthday" no-title
                                    :month-format="monthFormat"
                                    :weekday-format="weekdayFormat"
                                    :header-date-format="headerDateFormat"
-                                   :color="data.gender===1?'pink accent-1':'primary'"
+                                   :color="modifyingData.gender===1?'pink accent-1':'primary'"
                                    class="border-1px-grey mb-4"
                     ></v-date-picker>
                   </v-row>
-                  <v-row justify="center" class="mt-0">
-                    <v-col cols="auto" class="pa-0">
-                      <v-btn icon>
-                        <v-icon color="primary" size="35">mdi-check</v-icon>
-                      </v-btn>
-                    </v-col>
-                  </v-row>
+
                 </v-container>
               </v-list-item>
             </v-list-group>
@@ -198,13 +186,13 @@ export default {
     ImageUploader
   },
   data: () => ({
-    data: {
+    modifyingData:{
       birthday: '',
       gender: '',
       nickname: '',
-
+      avatarPath: '',
     },
-    overlay: true,
+    overlay: false,
     imageSize: imageSize,
     picScale: 150,
     imgSrc: '',
@@ -230,8 +218,6 @@ export default {
     setImage: function (output) {
       this.imgSrc = output.dataUrl
       console.log(output)
-
-
       this.cropper = new Cropper(this.$refs.imageCrop, {
         aspectRatio: 1,
         viewMode: 1,
@@ -239,31 +225,45 @@ export default {
         zoomable: true,
         autoCropArea: 1,
       })
-
       this.cropper.replace(this.imgSrc)
     },
     submitImage: function () {
       //对图片压缩处理
-      this.imgSrc = this.cropper.getCroppedCanvas({height:100,width:100}).toDataURL("image/jpeg",0.9)
-      console.log(this.imgSrc)
+      if (this.cropper){
+        this.imgSrc = this.cropper.getCroppedCanvas({height:100,width:100}).toDataURL("image/jpeg",0.9)
+        console.log(this.imgSrc)
+        // todo commit upload
+
+
+      }else{
+        this.overlay = false
+      }
     },
     cancelImage: function () {
       this.cropper = undefined
       this.overlay = false
       this.imgSrc = ''
     },
+    commit(){
+      // todo commit update
+    }
 
   },
   computed: {
     getGender() {
-      if (this.data.gender === '0') return '男'
-      if (this.data.gender === '1') return '女'
+      if (this.modifyingData.gender === '0') return '男'
+      if (this.modifyingData.gender === '1') return '女'
       return '未设置'
     },
+    getNickname(){
+      return this.modifyingData.nickname === '' ? '未设置' : this.modifyingData.nickname
+    },
+    getAvatarPath(){
+      return this.$store.getters.getAvatar
+    }
   },
   mounted() {
-    simpleCopy(this.$store.state, this.data)
-
+    simpleCopy(this.$store.state, this.modifyingData)
   }
 }
 </script>

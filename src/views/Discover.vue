@@ -1,7 +1,6 @@
 <template>
   <v-main>
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"

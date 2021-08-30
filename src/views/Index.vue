@@ -1,7 +1,6 @@
 <template>
   <v-main>
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"
@@ -17,8 +16,8 @@
         &nbsp;搜索
       </v-chip>
 
-      <v-btn icon>
-        <v-icon color="white">mdi-message-text-outline</v-icon>
+      <v-btn icon to="/messages">
+        <v-icon color="white" >mdi-message-text-outline</v-icon>
       </v-btn>
 
     </v-app-bar>

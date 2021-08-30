@@ -80,7 +80,7 @@
             </v-card-subtitle>
             <v-card-text class="pb-1">
               <v-text-field class="py-0"
-                            placeholder="请输入邮箱"
+                            placeholder="请输入手机号"
                             v-model="forms[1].email"
               ></v-text-field>
             </v-card-text>

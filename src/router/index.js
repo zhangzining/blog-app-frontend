@@ -22,6 +22,7 @@ const routes = [
   {path: '/newReview', name: 'NewReview', component: () => import("../views/NewReview.vue")},
   // {path: '/newNote', name: 'NewNote', component: () => import("../views/NewNote.vue")},
   {path: '/skinTest', name: 'SkinTest', component: () => import("../views/SkinTest.vue")},
+  {path: '/messages', name: 'Messages', component: () => import("../views/Messages.vue")},
 
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
@@ -29,6 +30,9 @@ const routes = [
 
   {path: '/setting', name: 'Setting', component: () => import('../views/Setting.vue')},
   {path: '/setting/account', name: 'Account', component: () => import('../views/Account.vue')},
+  {path: '/setting/changePhone', name: 'Phone', component: () => import('../views/ChangePhone.vue')},
+  {path: '/setting/changeEmail', name: 'Email', component: () => import('../views/ChangeEmail.vue')},
+  {path: '/setting/changePassword', name: 'Password', component: () => import('../views/ChangePassword.vue')},
   // {path: '/space', component: () => import('../views/Space.vue'),meta: {auth: true}}, // auth true
   // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true
   // {path: '/item/:itemid', component: () => import('../views/Item.vue'),meta: {auth: true}}, // auth true
