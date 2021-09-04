@@ -1,8 +1,8 @@
 <template>
   <v-container>
     <v-row>
-      <v-col cols="auto" v-for="(imgBase64,i) in imageShow" :key="i">
-        <v-card :height="picScale" :width="picScale">
+      <v-col cols="auto" class="pa-1" v-for="(imgBase64,i) in imageShow" :key="i">
+        <v-card :height="picScale" :width="picScale" >
           <v-img :height="picScale" :width="picScale" :src="imgBase64">
             <v-icon color="red darken-2" @click="removeImage(i)">
               mdi-close-circle-outline
@@ -10,7 +10,7 @@
           </v-img>
         </v-card>
       </v-col>
-      <v-col cols="auto" v-if="imageShow.length<maxCount">
+      <v-col cols="auto" class="pa-1"  v-if="imageShow.length<maxCount">
         <image-uploader
             :debug="1"
             :maxHeight="imageSize"
@@ -42,9 +42,11 @@
 
 <script>
 import {imageSize} from "../myConfig";
+import ImageUploader from "vue-image-upload-resize"
 
 export default {
   name: "MyImageUpload",
+  components:{ImageUploader},
   data:()=>({
     picScale: 95,
     imageSize: imageSize,

@@ -117,6 +117,6 @@ export default {
 
 <style scoped>
 .editor{
-  height: 300px;
+  min-height: 300px;
 }
 </style>

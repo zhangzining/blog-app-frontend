@@ -49,7 +49,7 @@
         <!--        产品-->
         <v-tab-item key="0">
           <v-list three-line>
-            <v-list-item v-for="(li,index) in searchResult[0].list" :key="index">
+            <v-list-item v-for="(li,index) in searchResult[0].list" :key="index" to="/production/1234">
               <v-list-item-avatar rounded size="70">
                 <v-img :src="li.avatar"></v-img>
               </v-list-item-avatar>
@@ -64,7 +64,7 @@
         <!--        文章-->
         <v-tab-item key="1">
           <v-list three-line>
-            <v-list-item v-for="(li,index) in searchResult[1].list" :key="index">
+            <v-list-item v-for="(li,index) in searchResult[1].list" :key="index" to="/article/1234">
               <v-list-item-avatar rounded size="70">
                 <v-img :src="li.avatar"></v-img>
               </v-list-item-avatar>

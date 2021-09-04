@@ -46,3 +46,16 @@ export function simpleCopy(src,dst){
     dst[key] = src[key]
   }
 }
+
+export function myNumberFormat(i){
+  if (!i){
+    return '0';
+  }
+  if (i>=1e8){
+    return (i/1e8).toFixed(1)+'亿';
+  }else if (i>=1e4){
+    return (i/1e4).toFixed(1)+'万';
+  }else{
+    return i;
+  }
+}

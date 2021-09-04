@@ -36,6 +36,7 @@
               clearable
               label="添加标签"
               multiple
+              hint="输入后回车添加标签"
               counter="5"
           >
             <template v-slot:selection="{ attrs, item, select, selected }">
@@ -130,6 +131,6 @@ export default {
 
 <style scoped>
 .editor {
-  height: 300px;
+  min-height: 300px;
 }
 </style>

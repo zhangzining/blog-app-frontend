@@ -23,6 +23,8 @@ const routes = [
   // {path: '/newNote', name: 'NewNote', component: () => import("../views/NewNote.vue")},
   {path: '/skinTest', name: 'SkinTest', component: () => import("../views/SkinTest.vue")},
   {path: '/messages', name: 'Messages', component: () => import("../views/Messages.vue")},
+  {path: '/production/:pid', name: 'Production', component: () => import("../views/Production.vue")},
+  {path: '/article/:aid', name: 'Article', component: () => import("../views/Article.vue")},
 
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
