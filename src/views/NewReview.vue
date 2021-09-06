@@ -97,7 +97,7 @@ export default {
             [{'color': []}, {'background': []}],
             [{'align': []}],
             ['clean'],
-            ["image", "video"]
+            ["link","image", "video"]
           ],
           handlers: {
             image: function () {

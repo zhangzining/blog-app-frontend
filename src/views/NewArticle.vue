@@ -60,7 +60,9 @@
           :options="editorOption"
           class="editor"
           ref="myQuillEditor"
+          @change="onChange"
       />
+      <div class="v-counter theme--light text-right mt-2">{{contentCounter}} / 300</div>
     </v-container>
 
 
@@ -80,6 +82,7 @@ export default {
   data: () => ({
     chips: [],
 
+    contentCounter:0,
     imgBaseUrl: '',
     content: '',
     // 富文本框参数设置
@@ -112,7 +115,7 @@ export default {
             [{'color': []}, {'background': []}],
             [{'align': []}],
             ['clean'],
-            ["image", "video"]
+            ["link","image", "video"]
           ],
           handlers: {
             image: function () {
@@ -129,6 +132,11 @@ export default {
       this.chips.splice(this.chips.indexOf(item), 1)
       this.chips = [...this.chips]
     },
+    onChange(val){
+      this.contentCounter = val.quill.getLength()-1
+    }
+  },
+  computed:{
   }
 
 }
@@ -136,6 +144,5 @@ export default {
 
 <style scoped>
 .editor {
-  min-height: 300px;
 }
 </style>
