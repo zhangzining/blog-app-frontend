@@ -44,7 +44,7 @@
 <!--      头像-->
       <v-row>
         <v-col cols="2">
-          <v-avatar>
+          <v-avatar @click="showImage('https://picsum.photos/id/11/500/300',true)">
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>
         </v-col>
@@ -138,7 +138,7 @@
     </v-container>
     <v-container v-if="showComments" class="mb-15">
       <!--      用户评论-->
-      <v-row v-for="i in 10">
+      <v-row v-for="i in 10" :key="i">
         <v-col cols="2">
           <v-avatar>
             <v-img src="@/assets/avatar.svg"></v-img>
@@ -227,16 +227,21 @@
         </v-col>
       </v-row>
     </v-bottom-navigation>
+
+    <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
+
   </v-main>
 </template>
 
 <script>
 import MyImageUpload from "../components/MyImageUpload";
 import LoadMore from "../components/LoadMore";
+import ShowBigImage from "../components/ShowBigImage";
+import {baseUrl,imgPrefixUrl} from "../myConfig";
 
 export default {
   name: "Article",
-  components:{MyImageUpload,LoadMore},
+  components:{MyImageUpload,LoadMore,ShowBigImage},
   data:()=>({
     title:"这是一篇文章",
     subscribed:true,
@@ -246,6 +251,8 @@ export default {
     showComments:true,
     showAddComment:true,
     loadingProductions:false,
+    imgOverlay:false,
+    imgSrc:'',
   }),
   methods:{
     addComment(){
@@ -259,6 +266,13 @@ export default {
       setTimeout( ()=>{
         this.loadingProductions = false
       },3000)
+    },
+    showImage(src,raw=false){
+      if (!raw){
+        src = baseUrl+imgPrefixUrl+src;
+      }
+      this.imgSrc = src;
+      this.imgOverlay=true;
     }
 
   },

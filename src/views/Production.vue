@@ -87,7 +87,7 @@
             </template>
           </v-simple-table>
         </v-col>
-        <v-col cols="4" class="pa-1" v-for="i in 10" @click="showBigImg">
+        <v-col cols="4" class="pa-1" v-for="i in 10" @click="showImage('https://picsum.photos/id/11/500/300',true)" :key="i">
           <v-img src="@/assets/logo-128.jpg"></v-img>
         </v-col>
       </v-row>
@@ -149,9 +149,9 @@
       </v-row>
 
 <!--      用户评论-->
-      <v-row v-for="i in 10">
+      <v-row v-for="i in 10" :key="i">
         <v-col cols="2">
-          <v-avatar>
+          <v-avatar @click="toUserInfo(i)">
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>
         </v-col>
@@ -250,27 +250,8 @@
       </v-row>
     </v-bottom-navigation>
 <!--    展示大图-->
-    <v-overlay :value="imgOverlay">
-      <v-img
-          src="@/assets/avatar.svg"
-          min-width="350px"
-          min-height="350px"
-          @click="imgOverlay=false"
-      >
-        <template v-slot:placeholder>
-          <v-row
-              class="fill-height ma-0"
-              align="center"
-              justify="center"
-          >
-            <v-progress-circular
-                indeterminate
-                color="grey lighten-5"
-            ></v-progress-circular>
-          </v-row>
-        </template>
-      </v-img>
-    </v-overlay>
+    <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
+
 
   </v-main>
 </template>
@@ -278,12 +259,14 @@
 <script>
 import MyImageUpload from "../components/MyImageUpload";
 import LoadMore from "../components/LoadMore";
+import ShowBigImage from "../components/ShowBigImage";
 import {myNumberFormat} from "../util/util";
+import {baseUrl, imgPrefixUrl} from "../myConfig";
 
 export default {
 
   name: "Production",
-  components:{MyImageUpload,LoadMore},
+  components:{MyImageUpload,LoadMore,ShowBigImage},
   data: () => ({
     title: '海飞丝',
     brand: "海飞丝",
@@ -297,14 +280,12 @@ export default {
     collected: false,
     model: 0,
     imgOverlay: false,
+    imgSrc:'',
     newComment:false,
     loadingProductions:false,
 
   }),
   methods: {
-    showBigImg() {
-      this.imgOverlay = true
-    },
     addComment(){
       this.newComment = true
       let add = document.getElementById("comments")
@@ -317,6 +298,16 @@ export default {
       },3000)
     },
     myNumberFormat,
+    toUserInfo(uid){
+      this.$router.push("/userInfo/"+uid)
+    },
+    showImage(src,raw=false){
+      if (!raw){
+        src = baseUrl+imgPrefixUrl+src;
+      }
+      this.imgSrc = src;
+      this.imgOverlay=true;
+    }
 
   },
   mounted() {

@@ -66,6 +66,28 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list-group>
+            <!--        个性签名-->
+            <v-list-group>
+              <template v-slot:activator>
+                <v-list-item-content>
+                  <v-row class="full-width">
+                    <v-col cols="4">个性签名</v-col>
+                    <v-col cols="8" class="text-right text-truncate">{{ getDescription }}</v-col>
+                  </v-row>
+                </v-list-item-content>
+              </template>
+
+              <v-list-item>
+                <v-list-item-content>
+                  <v-textarea
+                      label="个性签名"
+                      counter="50"
+                      auto-grow
+                      v-model="modifyingData.description"
+                  ></v-textarea>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list-group>
             <!--        性别-->
             <v-list-group>
               <template v-slot:activator>
@@ -191,6 +213,7 @@ export default {
       gender: '',
       nickname: '',
       avatarPath: '',
+      description:'',
     },
     overlay: false,
     imageSize: imageSize,
@@ -257,6 +280,9 @@ export default {
     },
     getNickname(){
       return this.modifyingData.nickname === '' ? '未设置' : this.modifyingData.nickname
+    },
+    getDescription(){
+      return this.modifyingData.description === '' ? '未设置' : this.modifyingData.description
     },
     getAvatarPath(){
       return this.$store.getters.getAvatar

@@ -55,10 +55,6 @@ export default {
     maxCount:5,
   }),
   methods:{
-    remove(item) {
-      this.chips.splice(this.chips.indexOf(item), 1)
-      this.chips = [...this.chips]
-    },
     setImage: function (output) {
       this.imageShow.push(output.dataUrl)
       console.log(output.info)

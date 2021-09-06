@@ -15,9 +15,14 @@
         <v-icon size="20">mdi-magnify</v-icon>
         &nbsp;搜索
       </v-chip>
-
       <v-btn icon to="/messages">
+        <v-badge
+            color="red"
+            dot
+            :value="5"
+        >
         <v-icon color="white" >mdi-message-text-outline</v-icon>
+        </v-badge>
       </v-btn>
 
     </v-app-bar>

@@ -15,9 +15,11 @@
           placeholder="搜索"
           rounded
           background-color="grey lighten-2"
-          append-outer-icon="mdi-magnify"
           v-model="searchText"
       ></v-text-field>
+      <v-btn icon >
+        <v-icon color="lighten-1">mdi-magnify</v-icon>
+      </v-btn>
 
 
     </v-app-bar>
