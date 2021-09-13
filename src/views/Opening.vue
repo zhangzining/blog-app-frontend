@@ -24,8 +24,25 @@
 
 <script>
 export default {
-  name: "Opening"
+  name: "Opening",
+  mounted() {
+    // 验证用户登录
+    if (this.$store.getters.hasLogin){
+      this.$http.updateAuth()
+      this.$http.post(
+          'user/flush',
+          {}
+      ).then((res)=>{
+        this.$store.commit('init',res.data)
+        this.$router.replace("/home/index")
+      }).catch((err)=>{
+        console.log(err.msg)
+      })
+
+    }
+  }
 }
+
 </script>
 
 <style scoped>

@@ -31,7 +31,7 @@
                         v-model="form.oldPassword"
                         :type="form.oldEye?'input':'password'"
           >
-            <template v-slot:append-outer>
+            <template v-slot:append>
               <v-btn icon>
                 <v-icon size="30" v-if="form.oldEye" @click="form.oldEye=false">mdi-eye-outline</v-icon>
                 <v-icon size="30" v-else  @click="form.oldEye=true">mdi-eye-off-outline</v-icon>
@@ -46,7 +46,7 @@
                         v-model="form.newPassword"
                         :type="form.newEye?'input':'password'"
           >
-            <template v-slot:append-outer>
+            <template v-slot:append>
               <v-btn icon>
                 <v-icon size="30" v-if="form.newEye" @click="form.newEye=false">mdi-eye-outline</v-icon>
                 <v-icon size="30" v-else  @click="form.newEye=true">mdi-eye-off-outline</v-icon>
@@ -61,7 +61,7 @@
                         v-model="form.confirmPassword"
                         :type="form.confirmEye?'input':'password'"
           >
-            <template v-slot:append-outer>
+            <template v-slot:append>
               <v-btn icon>
                 <v-icon size="30" v-if="form.confirmEye" @click="form.confirmEye=false">mdi-eye-outline</v-icon>
                 <v-icon size="30" v-else  @click="form.confirmEye=true">mdi-eye-off-outline</v-icon>

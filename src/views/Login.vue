@@ -36,8 +36,10 @@
           </v-card-subtitle>
           <v-card-text class="pb-1">
             <v-text-field class="py-0"
+                          ref="username0"
+                          :rules="[rules.required]"
                           placeholder="请输入手机号或者邮箱账号"
-                          v-model="forms[0].phoneNum"
+                          v-model="loginData[0].username"
             ></v-text-field>
           </v-card-text>
 
@@ -48,12 +50,36 @@
           </v-card-subtitle>
           <v-card-text class="pb-1">
             <v-text-field class="py-0"
+                          ref="password0"
+                          :rules="[rules.required]"
                           placeholder="请输入密码"
-                          v-model="forms[0].password"
-            ></v-text-field>
+                          v-model="loginData[0].password"
+                          :type="loginForms[0].confirmEye?'input':'password'"
+            >
+              <template v-slot:append>
+                <v-btn icon>
+                  <v-icon size="30" v-if="loginForms[0].confirmEye" @click="loginForms[0].confirmEye=false">mdi-eye-outline</v-icon>
+                  <v-icon size="30" v-else  @click="loginForms[0].confirmEye=true">mdi-eye-off-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-text-field>
           </v-card-text>
           <v-card-text class="mt-0 pt-0">
-            <v-row>
+            <v-row class="mt-0">
+              <v-col cols="12"  class="py-0">
+                <v-checkbox class="mt-0 pt-0 mx-auto"
+                            v-model="loginData[0].remember"
+                            color="primary"
+                >
+                  <template v-slot:label>
+                    <div>
+                      记住我
+                    </div>
+                  </template>
+                </v-checkbox>
+              </v-col>
+            </v-row>
+            <v-row class="mt-0">
               <v-col cols="auto">
                 <v-chip outlined color="primary" small to="/forget">忘记密码</v-chip>
               </v-col>
@@ -65,7 +91,7 @@
         </v-card>
         <v-row align="center" justify="center" class="mt-15 mb-5">
           <v-col cols="7">
-            <v-btn color="primary" rounded x-large width="100%" to="/home/index" replace>登录</v-btn>
+            <v-btn color="primary" rounded x-large width="100%" @click="doLogin(0)">登录</v-btn>
           </v-col>
 
         </v-row>
@@ -76,12 +102,15 @@
           <v-card flat class="mt-10">
 
             <v-card-subtitle class="py-0">
-              <v-icon>mdi-email-outline</v-icon>
+              <v-icon>mdi-cellphone</v-icon>
             </v-card-subtitle>
             <v-card-text class="pb-1">
               <v-text-field class="py-0"
+                            ref="username1"
+                            :rules="[rules.required,rules.phone]"
                             placeholder="请输入手机号"
-                            v-model="forms[1].email"
+                            v-model="loginData[1].username"
+                            @blur="loginForms[0].loginPhoneOK=rules.phone(loginData[1].username)===true"
               ></v-text-field>
             </v-card-text>
 
@@ -90,17 +119,33 @@
             </v-card-subtitle>
             <v-card-text class="pb-1">
               <v-text-field class="py-0"
+                            ref="verifyCode1"
+                            :rules="[rules.required,rules.verifyCode]"
                             placeholder="请输入验证码"
-                            v-model="forms[1].verifyCode"
+                            v-model="loginData[1].verifyCode"
               >
                 <template v-slot:append>
-                  <v-chip small disabled>
+                  <v-chip small :disabled="!loginForms[0].loginPhoneOK" @click="doGetVerifyCode">
                     获取验证码
                   </v-chip>
                 </template>
               </v-text-field>
             </v-card-text>
             <v-card-text class="mt-0 pt-0">
+              <v-row class="mt-0">
+                <v-col cols="12"  class="py-0">
+                  <v-checkbox class="mt-0 pt-0 mx-auto"
+                              v-model="loginData[1].remember"
+                              color="primary"
+                  >
+                    <template v-slot:label>
+                      <div>
+                        记住我
+                      </div>
+                    </template>
+                  </v-checkbox>
+                </v-col>
+              </v-row>
               <v-row>
                 <v-col cols="auto">
                   <v-chip outlined color="primary" small to="/forget">忘记密码</v-chip>
@@ -114,7 +159,7 @@
           </v-card>
           <v-row align="center" justify="center" class="mt-15 mb-5">
             <v-col cols="7">
-              <v-btn color="primary" rounded x-large width="100%" to="/home/index" replace>登录</v-btn>
+              <v-btn color="primary" rounded x-large width="100%" @click="doLogin(1)">登录</v-btn>
             </v-col>
           </v-row>
         </v-card>
@@ -124,28 +169,70 @@
 </template>
 
 <script>
+
+import {rules} from "../util/util";
+
 export default {
   name: "Login",
   data: () => ({
-    items: ['手机号注册', '邮箱注册'],
     tab: '',
-    subTab: '',
-    text: 'asdfasdf',
-    forms: [
+    loginData:[
       {
-        phoneNum: '',
-        verifyCode: '',
-        password: '',
-        checked: false
+        username:'',
+        password:'',
+        remember: false
       },
       {
-        email: '',
-        password: '',
-        checked: false
+        username:'',
+        verifyCode:'',
+        remember: false
+      },
+    ],
+    loginForms:[
+      {
+        confirmEye:false,
+        loginPhoneOK:true,
       }
     ],
 
-  })
+    rules:rules,
+
+  }),
+  methods:{
+    doGetVerifyCode(){
+      let data = {
+        phone:this.loginData[1].username
+      }
+      this.$http.post("user/getVerifyCode", data, {}).then(res=>{
+        this.$emit('toast',`【妆典】验证码是 ${res.data}，请妥善保管不要泄露。`,5000)
+        this.loginData[1].verifyCode=res.data
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
+      // this.loginData[1].verifyCode=''
+    },
+
+    doLogin(index) {
+      // 遍历forms对象中的键，拼接去取refs中对象然后调用validate验证
+      let keys=Object.keys(this.loginData[index])
+      let ok = false
+      for (let key of keys) {
+        if (this.$refs[key + '' + index]) {
+          ok = this.$refs[key + '' + index].validate(true)
+          if (!ok) return
+        }
+      }
+      let data = this.loginData[index]
+      this.$http.post("user/login", data, {}).then(res=>{
+        this.$emit('toast','登录成功')
+        this.$store.commit('init',res.data)
+        window.localStorage.setItem("remember", data.remember)
+        this.$router.replace("/home/index")
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
+    }
+  }
 }
 </script>
 

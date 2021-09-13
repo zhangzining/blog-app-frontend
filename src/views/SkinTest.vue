@@ -283,13 +283,6 @@
       </v-container>
     </v-overlay>
 
-    <!--    小提示-->
-    <v-snackbar
-        v-model="err"
-        :timeout="2000"
-    >
-      {{ errMessage }}
-    </v-snackbar>
   </v-main>
 </template>
 
@@ -311,8 +304,6 @@ export default {
     blankQuestions:'',
 
     score:[],
-    errMessage:'',
-    err:'',
 
     // 在二级中的index
     questionIndex: 0,
@@ -343,8 +334,7 @@ export default {
     },
     checkGender(){
       if (this.gender==='' || this.birthday=== ''){
-        this.errMessage = "请先选择性别与年龄哦"
-        this.err = true
+        this.$emit('toast','请先选择性别与年龄',2000,true)
       }else{
         this.step+=1
       }

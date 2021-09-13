@@ -2,52 +2,34 @@ import Vue from 'vue'
 import Vuex from 'vuex'
 import {levels} from "../util/skinTestQuestions";
 import {baseUrl,imgPrefixUrl} from "../myConfig";
+import {simpleCopy} from "../util/util";
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
   state: {
-    token: 'asdf',
+    token: '',
     username: '',
-    nickname: 'zzzzn',
-    gender: '1',
-    birthday:'1999-09-03',
+    nickname: '',
+    gender: '',
+    birthday:'',
     rank: '',
     status: '',
     uid: '',
     remember: '',
-    avatar: '706bb34e458c4effa6cbeb1d1.jpg',
+    avatar: '',
     email: '',
+    phone:'',
     description: '',
-    scores:[44,60,40,74]
+    skinType:'',
   },
   mutations: {
     setToken(state, token) {
       state.token = token
     },
-    getCachedToken(state) {
-      state.token = window.localStorage.getItem("token") ? window.localStorage.getItem("token") : state.token
-    },
     init(state, data) {
-      state.nickname = data.nickname
-      state.username = data.username
-      state.gender = data.gender
-      state.rank = data.rank
-      state.status = data.status
-      state.uid = data.uid
-      state.createtime = data.createtime
-      state.token = data.token
-      state.avatar = data.avatar
-      state.description = data.description?data.description:''
-      state.email = data.email?data.email:''
-    },
-    setRemember(state, bool) {
-      state.remember = bool
-      if (bool) {
-        window.localStorage.setItem("token", state.token)
-      } else {
-        window.localStorage.removeItem("token")
-      }
+      simpleCopy(data,state)
+      window.localStorage.setItem("token", state.token)
     },
     quit(state) {
       state.nickname = ''
@@ -59,8 +41,11 @@ export default new Vuex.Store({
       state.createtime = ''
       state.token = ''
       state.email = ''
+      state.phone = ''
       state.gender = '0'
       state.description = ''
+      state.skinType = ''
+      state.remember = ''
       window.localStorage.removeItem("token")
     },
     setScore(state,scores){
@@ -69,7 +54,9 @@ export default new Vuex.Store({
   },
   getters: {
     hasLogin: (state) => {
-      return state.token !== '' && state.username !== ''
+      state.token = window.localStorage.getItem("token") ? window.localStorage.getItem("token") : ''
+      state.remember = window.localStorage.getItem("remember") ? window.localStorage.getItem("remember") : false
+      return state.token !== ''
     },
     hasProfile:(state)=>{
       return state.email !== '' && state.gender !== 0

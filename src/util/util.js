@@ -59,3 +59,23 @@ export function myNumberFormat(i){
     return i;
   }
 }
+
+export const rules = {
+  required: value => !!value || '不能为空哦',
+  phone: val => {
+    const pattern = /^1[3-9][0-9]{9}$/
+    // return pattern.test(val) || '手机号格式不对哦'},
+    return pattern.test(val) || '手机号格式不对哦'},
+  email: value => {
+    const pattern = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    return pattern.test(value) || '邮箱格式不对哦'
+  },
+  verifyCode: value => {
+    const pattern = /^\d{6}$/
+    return pattern.test(value) || '验证码格式不对哦'
+  },
+  password: value => {
+    const pattern = /^(?![0-9]+$)(?![a-zA-Z]+$)(?!([^(0-9a-zA-Z)])+$).{6,12}$/
+    return pattern.test(value) || '密码格式不对哦'
+  },
+}

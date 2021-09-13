@@ -32,6 +32,7 @@ const routes = [
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
   {path: '/forget', name: 'Forget', component: () => import('../views/Forget.vue')},
+  {path: '/util', name: 'Util', component: () => import('../views/Util.vue')},
 
   {path: '/setting', name: 'Setting', component: () => import('../views/Setting.vue'), meta: {auth: true}},
   {path: '/setting/account', name: 'Account', component: () => import('../views/Account.vue'), meta: {auth: true}},
@@ -63,7 +64,7 @@ const router = new VueRouter({
 router.beforeEach((to, from, next) => {
   // console.log('from :'+from.path+' to : '+to.path)
   if (to.meta.auth) {
-    if (store.state.token === '') {
+    if (!store.getters.hasLogin) {
       next({
         path:'/login',
         query:{redirect:to.fullPath}

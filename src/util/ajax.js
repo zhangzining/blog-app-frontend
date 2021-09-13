@@ -1,33 +1,47 @@
 import Axios from 'axios'
 import qs from 'qs'
 import store from '../store'
-import {baseUrl,timeOut} from "../myConfig";
+import {baseUrl, timeOut} from "../myConfig";
 
 let ajax = Axios.create({
   baseURL: baseUrl,
   timeout: timeOut
 
 })
-ajax.interceptors.request.use(config => {
-    if (config.method === "post") {
-      // console.log(config.data instanceof FormData);
-      if (!(config.data instanceof FormData)){
-        config.data = qs.stringify(config.data)
+ajax.interceptors.request.use(request => {
+    if (request.method === "post") {
+      // console.log(request.data instanceof FormData);
+      if (!(request.data instanceof FormData)) {
+        request.data = JSON.stringify(request.data)
+        request.headers['Content-Type'] = 'application/json'
         console.log('stringfied');
-      }else{
+      } else {
         console.log("use original formdata")
       }
     }
-    return config
+    return request
   }, error => {
-    console.log(error);
+    return Promise.reject(error)
   }
 )
-ajax.defaults.withCredentials = true
 
-ajax.updateAuth = ()=>{
+ajax.interceptors.response.use(response => {
+    if (response.data.code==='0000'){
+      return response.data
+    }else{
+      return Promise.reject(response.data)
+    }
+  }, error => {
+    return Promise.reject(error.response.data)
+  }
+)
+
+// ajax.defaults.withCredentials = true
+ajax.defaults.headers.common['Access-Control-Allow-Origin'] = '*'
+
+ajax.updateAuth = () => {
   ajax.defaults.headers.common['Authorization'] = store.state.token
 }
-ajax.encode=(a) => window.btoa(encodeURIComponent(a))
+ajax.encode = (a) => window.btoa(encodeURIComponent(a))
 
 export default ajax
