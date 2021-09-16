@@ -130,7 +130,13 @@ export default {
       'red',
       'orange',
     ],
-  })
+  }),
+  beforeMount() {
+    console.log(this.$route)
+    if (this.$route.query.redirect){
+      this.$router.push(this.$route.query.redirect)
+    }
+  }
 }
 </script>
 

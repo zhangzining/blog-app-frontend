@@ -26,29 +26,30 @@
       <v-row justify="center" class="mt-5">
         <v-col cols="12" class="">
           <v-text-field class="py-0"
-                        placeholder="请输入手机号"
-                        label="手机号"
-                        v-model="form.phone"
-                        @input="onChangePhone"
-          >
-          </v-text-field>
+                        ref="phone0"
+                        placeholder="请输入11位手机号"
+                        :rules="[rules.required,rules.phone]"
+                        v-model="changePhoneData.phone"
+                        prefix="+86"
+                        @blur="changePhoneForm.phoneOK=rules.phone(changePhoneData.phone)===true"
+          ></v-text-field>
         </v-col>
         <v-col cols="12" class="py-0">
           <v-text-field class="py-0"
-                        label="验证码"
+                        ref="verifyCode0"
                         placeholder="请输入验证码"
-                        v-model="form.verifyCode"
+                        :rules="[rules.required,rules.verifyCode]"
+                        v-model="changePhoneData.verifyCode"
           >
             <template v-slot:append>
-              <v-chip v-if="isFetching">
+              <v-chip small disabled v-if="fetchCode">
                 <v-progress-circular
-                    class="d-block px-9"
+                    size="15"
+                    width="2"
                     indeterminate
-                    color="primary"
-                    size="18"
                 ></v-progress-circular>
               </v-chip>
-              <v-chip v-else :disabled="!canFetchVerifyCode" @click="fetchVerifyCode">
+              <v-chip small :disabled="!changePhoneForm.phoneOK" @click="doGetVerifyCode" v-else>
                 获取验证码
               </v-chip>
 
@@ -61,29 +62,56 @@
 </template>
 
 <script>
+import {rules, simpleCopy} from "../util/util";
+
 export default {
   name: "ChangePhone",
-  data:()=>({
-    form:{
-      phone:'',
-      verifyCode:''
+  data: () => ({
+    changePhoneData: {
+      phone: '',
+      verifyCode: '',
+      uid:''
     },
-    canFetchVerifyCode:false,
-    isFetching:false
+    changePhoneForm: {
+      phoneOK: false,
+    },
+    rules: rules,
+    fetchCode:false
   }),
-  methods:{
-    fetchVerifyCode(){
-      this.isFetching = true
-      setTimeout( ()=>{
-        this.isFetching = false
-      },3000)
+  methods: {
+    doGetVerifyCode() {
+      this.fetchCode = true
+      let data = {
+        phone: this.changePhoneData.phone
+      }
+      this.$http.post("user/getVerifyCode", data, {}).then(res => {
+        this.$emit('toast', `【妆典】验证码是 ${res.data}，请妥善保管不要泄露。`, 5000)
+        this.changePhoneData.verifyCode = res.data
+        this.fetchCode = false
+        this.changePhoneForm.phoneOK = false
+      }).catch(res => {
+        this.fetchCode = false
+        this.$emit('toast', res.msg)
+      })
+      // this.data[0].verifyCode=''
     },
-    commit(){
+    commit() {
+      if (!(this.$refs['phone0'].validate(true) && this.$refs['verifyCode0'])) {
+        return
+      }
 
+      let data = this.changePhoneData
+      this.$http.post('user/changeInfo',data).then(res=>{
+        this.$emit('toast','修改成功')
+        this.$store.commit('init',res.data)
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
     },
-    onChangePhone(){
-      this.canFetchVerifyCode = /^1[3-9]?[0-9]{10}$/.test(this.form.phone)
-    }
+
+  },
+  mounted() {
+    simpleCopy(this.$store.state,this.changePhoneData)
   }
 }
 </script>

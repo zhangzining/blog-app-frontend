@@ -78,4 +78,7 @@ export const rules = {
     const pattern = /^(?![0-9]+$)(?![a-zA-Z]+$)(?!([^(0-9a-zA-Z)])+$).{6,12}$/
     return pattern.test(value) || '密码格式不对哦'
   },
+  maxLength: length =>{
+    return value => value.length <= length || '超出长度了哦'
+  }
 }

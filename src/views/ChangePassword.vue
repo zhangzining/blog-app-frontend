@@ -26,9 +26,13 @@
       <v-row justify="center" class="mt-5">
         <v-col cols="12" class="">
           <v-text-field class="py-0"
+                        ref="oldPassword"
                         placeholder="请输入旧密码"
                         label="旧密码"
-                        v-model="form.oldPassword"
+                        counter="12"
+                        :rules="[rules.required,rules.password]"
+                        v-model="data.oldPassword"
+                        hint="长度6-12位，至少包含字母和数字和符号中两种"
                         :type="form.oldEye?'input':'password'"
           >
             <template v-slot:append>
@@ -41,9 +45,13 @@
         </v-col>
         <v-col cols="12" class="mt-0">
           <v-text-field class="py-0"
+                        ref="newPassword"
                         placeholder="请输入新密码"
                         label="新密码"
-                        v-model="form.newPassword"
+                        counter="12"
+                        :rules="[rules.required,rules.password]"
+                        v-model="data.newPassword"
+                        hint="长度6-12位，至少包含字母和数字和符号中两种"
                         :type="form.newEye?'input':'password'"
           >
             <template v-slot:append>
@@ -56,9 +64,13 @@
         </v-col>
         <v-col cols="12" class="mt-0">
           <v-text-field class="py-0"
-                        placeholder="请输入新密码"
-                        label="再次确认新密码"
-                        v-model="form.confirmPassword"
+                        ref="confirmPassword"
+                        placeholder="请再次确认新密码"
+                        label="确认新密码"
+                        counter="12"
+                        :rules="[rules.required,rules.password]"
+                        v-model="data.confirmPassword"
+                        hint="长度6-12位，至少包含字母和数字和符号中两种"
                         :type="form.confirmEye?'input':'password'"
           >
             <template v-slot:append>
@@ -76,22 +88,47 @@
 </template>
 
 <script>
+import {rules, simpleCopy} from "../util/util";
+
 export default {
   name: "ChangePassword",
   data:()=>({
-    form:{
+    data:{
       oldPassword:'',
-      oldEye:false,
       newPassword:'',
-      newEye:false,
       confirmPassword:'',
+      uid:''
+    },
+    form:{
+      oldEye:false,
+      newEye:false,
       confirmEye:false
     },
+    rules:rules
+
   }),
   methods:{
     commit(){
+      // 遍历forms对象中的键调用validate验证
+      let keys=Object.keys(this.data)
+      let ok = false
+      for (let key of keys){
+        if (this.$refs[key]){
+          ok = this.$refs[key].validate(true)
+          if (!ok) return
+        }
+      }
 
+      let data = this.data
+      this.$http.post('user/changeInfo',data).then(res=>{
+        this.$emit('toast','修改成功')
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
     }
+  },
+  mounted() {
+    simpleCopy(this.$store.state,this.data)
   }
 }
 </script>

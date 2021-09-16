@@ -26,7 +26,7 @@ ajax.interceptors.request.use(request => {
 )
 
 ajax.interceptors.response.use(response => {
-    if (response.data.code==='0000'){
+    if (response.data.code==="0000"){
       return response.data
     }else{
       return Promise.reject(response.data)

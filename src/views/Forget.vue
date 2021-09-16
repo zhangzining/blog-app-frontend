@@ -48,7 +48,14 @@
                           :rules="[rules.required,rules.verifyCode]"
             >
               <template v-slot:append>
-                <v-chip small :disabled="!forgetForm.phoneOK" @click="doGetVerifyCode">
+                <v-chip small disabled v-if="fetchCode">
+                  <v-progress-circular
+                      size="15"
+                      width="2"
+                      indeterminate
+                  ></v-progress-circular>
+                </v-chip>
+                <v-chip small :disabled="!forgetForm.phoneOK" @click="doGetVerifyCode" v-else>
                   获取验证码
                 </v-chip>
               </template>
@@ -107,7 +114,10 @@
         </v-card>
         <v-row align="center" justify="center" class=" ">
           <v-col cols="7" class="pb-0">
-            <v-btn color="primary" rounded x-large width="100%" @click="doResetPassword">修改</v-btn>
+            <v-btn color="primary" rounded x-large width="100%" v-if="forgetForm.posting">
+              <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
+            </v-btn>
+            <v-btn color="primary" rounded x-large width="100%" @click="doResetPassword" v-else>修改</v-btn>
           </v-col>
 
         </v-row>
@@ -135,6 +145,7 @@ export default {
       confirmEye0: false,
       confirmEye1: false,
       errMsg:'',
+      posting:false
     },
     forgetData: {
       phone: '',
@@ -142,19 +153,22 @@ export default {
       password: '',
       confirmPassword: '',
     },
-    rules: rules
-
+    rules: rules,
+    fetchCode:false
 
   }),
   methods: {
     doGetVerifyCode() {
+      this.fetchCode = true
       let data = {
         phone: this.forgetData.phone
       }
       this.$http.post("user/getVerifyCode", data, {}).then(res => {
         this.$emit('toast', `【妆典】验证码是 ${res.data}，请妥善保管不要泄露。`, 5000)
         this.forgetData.verifyCode =res.data
+        this.fetchCode = false
       }).catch(res => {
+        this.fetchCode = false
         this.$emit('toast', res.msg)
       })
       // this.forgetData.verifyCode =''
@@ -170,12 +184,15 @@ export default {
         }
       }
 
+      this.forgetForm.posting = true
       // 拼装data
       let data = this.forgetData
       this.$http.post("user/forget", data, {}).then(res => {
+        this.forgetForm.posting = false
         this.$emit('toast', '修改密码成功')
         this.$router.replace("/login")
       }).catch(res => {
+        this.forgetForm.posting = false
         this.$emit('toast', res.msg)
       })
     }

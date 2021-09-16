@@ -24,12 +24,17 @@ export default new Vuex.Store({
     skinType:'',
   },
   mutations: {
-    setToken(state, token) {
+    setToken(state,token) {
       state.token = token
+      window.localStorage.setItem('token',token)
+    },
+    loadToken(state){
+      state.token = window.localStorage.getItem("token") ? window.localStorage.getItem("token") : ''
     },
     init(state, data) {
       simpleCopy(data,state)
-      window.localStorage.setItem("token", state.token)
+      state.birthday = state.birthday ? state.birthday.split(' ')[0] : undefined
+      state.gender = state.gender+''
     },
     quit(state) {
       state.nickname = ''
@@ -47,38 +52,32 @@ export default new Vuex.Store({
       state.skinType = ''
       state.remember = ''
       window.localStorage.removeItem("token")
+      window.localStorage.removeItem("remember")
     },
-    setScore(state,scores){
-      state.scores = scores
+    setSkinType(state,skinType){
+      state.skinType = skinType
     }
   },
   getters: {
     hasLogin: (state) => {
-      state.token = window.localStorage.getItem("token") ? window.localStorage.getItem("token") : ''
-      state.remember = window.localStorage.getItem("remember") ? window.localStorage.getItem("remember") : false
       return state.token !== ''
     },
     hasProfile:(state)=>{
       return state.email !== '' && state.gender !== 0
     },
     getScores:(state)=>{
-      if (state.scores){
-        let nodes = []
-        for (let i = 0; i < state.scores.length; i++) {
-          for (let j = 0; j < levels[i].length; j++) {
-            if (state.scores[i] <= levels[i][j].level){
-              nodes[i] = levels[i][j]
-              break
-            }
-          }
-        }
-        return nodes
+      if (state.skinType){
+        return state.skinType.split("|")
       }else{
         return undefined
       }
     },
     getAvatar:(state)=>{
-      return baseUrl+imgPrefixUrl+state.avatar
+      if (state.avatar){
+        return baseUrl+imgPrefixUrl+state.avatar
+      }else{
+        return ''
+      }
     }
   },
 

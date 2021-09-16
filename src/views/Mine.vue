@@ -26,16 +26,16 @@
 <!--      头像等-->
       <v-row no-gutters class="px-3 mt-2">
         <v-col cols="4">
-          <v-avatar size="85" color="grey lighten-3" @click="showImage('https://picsum.photos/id/11/500/300',true)">
-            <img
-                :src="$store.getters.getAvatar"
+          <v-avatar size="85" color="grey lighten-3" @click="showImage(avatar,true)">
+            <img v-if="avatar"
+                :src="avatar"
             >
           </v-avatar>
         </v-col>
         <v-col cols="8">
-          <div class="text-h6 font-weight-bold" >{{username}}</div>
+          <div class="text-h6 font-weight-bold" >{{nickname}}</div>
           <div class="text-subtitle-2">{{description}}</div>
-          <div class="text-caption" v-if="scores">{{scores[0].type}}|{{scores[1].type}}|{{scores[2].type}}|{{scores[3].type}}</div>
+          <div class="text-caption" v-if="scores">{{scores[0]}}|{{scores[1]}}|{{scores[2]}}|{{scores[3]}}</div>
           <div class="text-caption" v-else>未进行肤质测试</div>
         </v-col>
       </v-row>
@@ -103,18 +103,25 @@ export default {
   name: "Mine",
   components: {Subscribes,Favourites,Publications,ShowBigImage},
   data:()=>({
-    username:"斑斑驳驳",
+    nickname:"",
+    avatar:'',
     scores:undefined,
     chooseIndex:0,
-    description:'一个爱美的女孩子',
+    description:'',
+
     imgOverlay:false,
     imgSrc:'',
   }),
   mounted() {
     this.scores = this.$store.getters.getScores;
+    this.description = this.$store.state.description
+    this.nickname = this.$store.state.nickname
+    this.avatar = this.$store.getters.getAvatar
   },
   methods:{
     showImage(src,raw=false){
+      if (src==='') return
+
       if (!raw){
         src = baseUrl+imgPrefixUrl+src;
       }

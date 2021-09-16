@@ -53,7 +53,14 @@
                           v-model="data[0].verifyCode"
             >
               <template v-slot:append>
-                <v-chip small :disabled="!forms[0].phoneOK" @click="doGetVerifyCode">
+                <v-chip small disabled v-if="fetchCode">
+                  <v-progress-circular
+                      size="15"
+                      width="2"
+                      indeterminate
+                  ></v-progress-circular>
+                </v-chip>
+                <v-chip small :disabled="!forms[0].phoneOK" @click="doGetVerifyCode" v-else>
                   获取验证码
                 </v-chip>
               </template>
@@ -105,7 +112,10 @@
         </v-card>
         <v-row  align="center" justify="center" class="mb-5">
           <v-col cols="7" >
-            <v-btn color="primary" rounded x-large width="100%" @click="doRegister(0)">注册</v-btn>
+            <v-btn color="primary" rounded x-large width="100%" v-if="forms[0].posting">
+              <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
+            </v-btn>
+            <v-btn color="primary" rounded x-large width="100%" @click="doRegister(0)" v-else>注册</v-btn>
           </v-col>
 
         </v-row>
@@ -172,7 +182,10 @@
           </v-card>
           <v-row  align="center" justify="center" class="mt-15 mb-5" >
             <v-col cols="7" >
-              <v-btn color="primary" rounded x-large width="100%" @click="doRegister(1)">注册</v-btn>
+              <v-btn color="primary" rounded x-large width="100%" v-if="forms[1].posting">
+                <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
+              </v-btn>
+              <v-btn color="primary" rounded x-large width="100%" @click="doRegister(1)" v-else>注册</v-btn>
             </v-col>
           </v-row>
         </v-card>
@@ -212,11 +225,13 @@ export default {
         dialog:false,
         phoneOK:false,
         confirmEye:false,
+        posting:false
       },
       {
         checked:false,
         dialog:false,
         confirmEye:false,
+        posting:false
       }
     ],
     data:[
@@ -231,18 +246,22 @@ export default {
       }
     ],
     rules:rules,
-
+    fetchCode:false
 
   }),
   methods:{
     doGetVerifyCode(){
+      this.fetchCode = true
       let data = {
         phone:this.data[0].phone
       }
       this.$http.post("user/getVerifyCode", data, {}).then(res=>{
         this.$emit('toast',`【妆典】验证码是 ${res.data}，请妥善保管不要泄露。`,5000)
         this.data[0].verifyCode=res.data
+        this.fetchCode = false
+        this.forms[0].phoneOK = false
       }).catch(res=>{
+        this.fetchCode = false
         this.$emit('toast',res.msg)
       })
       // this.data[0].verifyCode=''
@@ -263,13 +282,16 @@ export default {
         return;
       }
 
+      this.forms[index].posting = true
       // 拼装data
       let data = this.data[index]
       data['username'] = index===0?this.data[index]['phone']:this.data[index]['email']
       this.$http.post("user/register", data, {}).then(res=>{
+        this.forms[index].posting = false
         this.$router.replace("/login")
         this.$emit('toast','注册成功')
       }).catch(res=>{
+        this.forms[index].posting = false
         this.$emit('toast',res.msg)
       })
 

@@ -26,8 +26,9 @@
       <v-row justify="center" class="mt-5">
         <v-col cols="12" class="">
           <v-text-field class="py-0"
+                        ref="email1"
                         placeholder="请输入邮箱"
-                        label="邮箱"
+                        :rules="[rules.required,rules.email]"
                         v-model="form.email"
           >
           </v-text-field>
@@ -38,18 +39,35 @@
 </template>
 
 <script>
+import {rules, simpleCopy} from "../util/util";
+
 export default {
   name: "changeEmail",
   data:()=>({
     form:{
-      email:''
-    }
+      email:'',
+      uid:'',
+    },
+    rules:rules
 
   }),
   methods:{
     commit(){
+      if (!this.$refs['email1'].validate(true)){
+        return
+      }
 
+      let data = this.form
+      this.$http.post('user/changeInfo',data).then(res=>{
+        this.$emit('toast','修改成功')
+        this.$store.commit('init',res.data)
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
     }
+  },
+  mounted() {
+    simpleCopy(this.$store.state,this.form)
   }
 }
 </script>

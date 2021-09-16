@@ -25,7 +25,7 @@
     <v-container class="mt-15 pa-0">
       <v-row justify="center" class="mt-5">
         <v-col cols="12" class="py-0">
-          <v-list>
+          <v-list >
             <!--        头像-->
             <v-list-item>
               <v-list-item-content>
@@ -36,6 +36,7 @@
                   <v-col cols="auto" class="ml-auto" @click="overlay=true">
                     <v-avatar size="85" color="grey lighten-3">
                       <img
+                          v-if="getAvatarPath"
                           :src="getAvatarPath"
                       >
                     </v-avatar>
@@ -45,12 +46,12 @@
 
             </v-list-item>
             <!--        昵称-->
-            <v-list-group>
+            <v-list-group v-model="active.active0">
               <template v-slot:activator>
                 <v-list-item-content>
-                  <v-row>
-                    <v-col cols="auto">昵称</v-col>
-                    <v-col cols="auto" class="ml-auto">{{ getNickname }}</v-col>
+                  <v-row class="full-width">
+                    <v-col cols="4">昵称</v-col>
+                    <v-col cols="8" class="text-right text-truncate">{{ getNickname }}</v-col>
                   </v-row>
                 </v-list-item-content>
               </template>
@@ -58,8 +59,10 @@
               <v-list-item>
                 <v-list-item-content>
                   <v-text-field
+                      ref="nickname1"
                       label="修改昵称"
-                      counter="25"
+                      counter="15"
+                      :rules="[rules.required,rules.maxLength(15)]"
                       v-model="modifyingData.nickname"
                   >
                   </v-text-field>
@@ -67,7 +70,7 @@
               </v-list-item>
             </v-list-group>
             <!--        个性签名-->
-            <v-list-group>
+            <v-list-group  v-model="active.active1">
               <template v-slot:activator>
                 <v-list-item-content>
                   <v-row class="full-width">
@@ -80,8 +83,10 @@
               <v-list-item>
                 <v-list-item-content>
                   <v-textarea
+                      ref="description1"
                       label="个性签名"
-                      counter="50"
+                      counter="30"
+                      :rules="[rules.maxLength(30)]"
                       auto-grow
                       v-model="modifyingData.description"
                   ></v-textarea>
@@ -89,7 +94,7 @@
               </v-list-item>
             </v-list-group>
             <!--        性别-->
-            <v-list-group>
+            <v-list-group v-model="active.active2">
               <template v-slot:activator>
                 <v-list-item-content>
                   <v-row>
@@ -120,7 +125,7 @@
               </v-list-item>
             </v-list-group>
             <!--        出生年月-->
-            <v-list-group>
+            <v-list-group v-model="active.active3">
               <template v-slot:activator>
                 <v-list-item-content>
                   <v-row>
@@ -150,6 +155,7 @@
       </v-row>
     </v-container>
 
+<!--    选择上传图片的蒙版-->
     <v-overlay :value="overlay">
       <v-container class="mt-15" style="width: 250px;">
         <v-row v-show="imgSrc">
@@ -164,7 +170,7 @@
               :className="['fileinput']"
               outputFormat="verbose"
               :capture="false"
-              accept="image/*"
+              accept="image/png,image/jpg,image/jpeg,image/gif"
               @input="setImage"
           >
             <label for="fileInput" slot="upload-label">
@@ -196,8 +202,8 @@
 </template>
 
 <script>
-import {imageSize} from "../myConfig"
-import {simpleCopy} from "../util/util";
+import {baseUrl, imageSize, imgPrefixUrl} from "../myConfig"
+import {rules, simpleCopy} from "../util/util";
 import Cropper from "cropperjs"
 import 'cropperjs/dist/cropper.css'
 import ImageUploader from 'vue-image-upload-resize'
@@ -212,14 +218,22 @@ export default {
       birthday: '',
       gender: '',
       nickname: '',
-      avatarPath: '',
+      avatar: '',
       description:'',
+      uid:'',
+    },
+    active :{
+      active0:false,
+      active1:false,
+      active2:false,
+      active3:false,
     },
     overlay: false,
     imageSize: imageSize,
     picScale: 150,
     imgSrc: '',
     cropper: '',
+    rules:rules
   }),
   methods: {
     monthFormat(a) {
@@ -254,10 +268,15 @@ export default {
       //对图片压缩处理
       if (this.cropper){
         this.imgSrc = this.cropper.getCroppedCanvas({height:100,width:100}).toDataURL("image/jpeg",0.9)
-        console.log(this.imgSrc)
-        // todo commit upload
 
-
+        this.$http.post('file/saveImage',{
+          base64File:this.imgSrc
+        }).then(res=>{
+          this.modifyingData.avatar = res.data.fileName
+          this.overlay = false
+        }).catch(res=>{
+          console.log(res.msg)
+        })
       }else{
         this.overlay = false
       }
@@ -269,6 +288,42 @@ export default {
     },
     commit(){
       // todo commit update
+      console.log("aaa")
+      if(!(rules.required(this.modifyingData.nickname)===true) || !(rules.maxLength(15)(this.modifyingData.nickname)===true)){
+        this.active.active0 = true
+        this.$nextTick(()=>{
+          this.$refs['nickname1'].validate(true)
+        })
+        return
+      }
+      if (!(rules.maxLength(30)(this.modifyingData.description)===true)){
+        this.active.active1 = true
+        this.$nextTick(()=> {
+          this.$refs['description1'].validate(true)
+        })
+        return
+      }
+      if (this.modifyingData.gender!=='1' && this.modifyingData.gender!=='0'){
+        this.active.active2 = true
+        this.$emit('toast','必须选择性别哦')
+        return
+      }
+      if (!this.modifyingData.birthday || this.modifyingData.birthday===''){
+        this.active.active3 = true
+        this.$emit('toast','必须选择生日哦')
+        return
+      }
+      if (this.modifyingData.avatar === ''){
+        this.$emit('toast','头像不能为空哦')
+      }
+
+      let data = this.modifyingData
+      this.$http.post('user/changeInfo',data).then(res=>{
+        this.$emit('toast','修改成功')
+        this.$store.commit('init',res.data)
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
     }
 
   },
@@ -285,7 +340,11 @@ export default {
       return this.modifyingData.description === '' ? '未设置' : this.modifyingData.description
     },
     getAvatarPath(){
-      return this.$store.getters.getAvatar
+      if (this.modifyingData.avatar){
+        return baseUrl+imgPrefixUrl+this.modifyingData.avatar
+      }else{
+        return this.$store.getters.getAvatar
+      }
     }
   },
   mounted() {

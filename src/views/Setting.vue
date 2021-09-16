@@ -103,7 +103,17 @@
         </v-col>
       </v-row>
     </v-container>
-
+    <v-bottom-navigation
+        fixed
+        align="center"
+    >
+      <v-col cols="2">
+      </v-col>
+      <v-col cols="8">
+        <v-btn color="warning" class="full-width full-height" rounded>退出登录</v-btn>
+      </v-col>
+      <v-col cols="2"></v-col>
+    </v-bottom-navigation>
   </v-main>
 </template>
 

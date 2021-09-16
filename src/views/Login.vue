@@ -91,7 +91,10 @@
         </v-card>
         <v-row align="center" justify="center" class="mt-15 mb-5">
           <v-col cols="7">
-            <v-btn color="primary" rounded x-large width="100%" @click="doLogin(0)">登录</v-btn>
+            <v-btn color="primary" rounded x-large width="100%" v-if="loginForms[0].posting">
+              <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
+            </v-btn>
+            <v-btn color="primary" rounded x-large width="100%" @click="doLogin(0)" v-else>登录</v-btn>
           </v-col>
 
         </v-row>
@@ -110,7 +113,7 @@
                             :rules="[rules.required,rules.phone]"
                             placeholder="请输入手机号"
                             v-model="loginData[1].username"
-                            @blur="loginForms[0].loginPhoneOK=rules.phone(loginData[1].username)===true"
+                            @blur="loginForms[1].loginPhoneOK=rules.phone(loginData[1].username)===true"
               ></v-text-field>
             </v-card-text>
 
@@ -125,7 +128,14 @@
                             v-model="loginData[1].verifyCode"
               >
                 <template v-slot:append>
-                  <v-chip small :disabled="!loginForms[0].loginPhoneOK" @click="doGetVerifyCode">
+                  <v-chip small disabled v-if="fetchCode">
+                    <v-progress-circular
+                        size="15"
+                        width="2"
+                        indeterminate
+                    ></v-progress-circular>
+                  </v-chip>
+                  <v-chip small :disabled="!loginForms[1].loginPhoneOK" @click="doGetVerifyCode" v-else>
                     获取验证码
                   </v-chip>
                 </template>
@@ -159,7 +169,10 @@
           </v-card>
           <v-row align="center" justify="center" class="mt-15 mb-5">
             <v-col cols="7">
-              <v-btn color="primary" rounded x-large width="100%" @click="doLogin(1)">登录</v-btn>
+              <v-btn color="primary" rounded x-large width="100%" v-if="loginForms[1].posting">
+                <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
+              </v-btn>
+              <v-btn color="primary" rounded x-large width="100%" @click="doLogin(1)" v-else>登录</v-btn>
             </v-col>
           </v-row>
         </v-card>
@@ -180,33 +193,43 @@ export default {
       {
         username:'',
         password:'',
-        remember: false
+        remember: false,
       },
       {
         username:'',
         verifyCode:'',
-        remember: false
+        remember: false,
+
       },
     ],
     loginForms:[
       {
         confirmEye:false,
-        loginPhoneOK:true,
+        posting:false
+      },
+      {
+        loginPhoneOK:false,
+        posting:false
       }
     ],
 
     rules:rules,
+    fetchCode:false
 
   }),
   methods:{
     doGetVerifyCode(){
+      this.fetchCode = true
       let data = {
         phone:this.loginData[1].username
       }
       this.$http.post("user/getVerifyCode", data, {}).then(res=>{
+        this.fetchCode = false
+        this.loginForms[1].loginPhoneOK = false
         this.$emit('toast',`【妆典】验证码是 ${res.data}，请妥善保管不要泄露。`,5000)
         this.loginData[1].verifyCode=res.data
       }).catch(res=>{
+        this.fetchCode = false
         this.$emit('toast',res.msg)
       })
       // this.loginData[1].verifyCode=''
@@ -222,13 +245,23 @@ export default {
           if (!ok) return
         }
       }
+
+      this.loginForms[index].posting = true
       let data = this.loginData[index]
       this.$http.post("user/login", data, {}).then(res=>{
-        this.$emit('toast','登录成功')
+        this.loginForms[index].posting = false
+        this.$emit('toast','登录成功',1000)
         this.$store.commit('init',res.data)
+        this.$store.commit('setToken',res.data.token)
+        this.$http.updateAuth()
         window.localStorage.setItem("remember", data.remember)
-        this.$router.replace("/home/index")
+        if (this.$route.query.redirect) {
+          this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
+        }else{
+          this.$router.replace('/home/index')
+        }
       }).catch(res=>{
+        this.loginForms[index].posting = false
         this.$emit('toast',res.msg)
       })
     }

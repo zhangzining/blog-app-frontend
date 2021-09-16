@@ -15,7 +15,7 @@
           <v-btn color="primary" rounded x-large width="100%" to="Register" replace>注册</v-btn>
         </v-col>
         <v-col cols="7" class="mt-5">
-          <v-btn color="secondary" rounded x-large width="100%" to="Login" replace>登录</v-btn>
+          <v-btn color="secondary" rounded x-large width="100%" @click="gotoLogin" replace>登录</v-btn>
         </v-col>
       </v-row>
     </v-container>
@@ -27,6 +27,7 @@ export default {
   name: "Opening",
   mounted() {
     // 验证用户登录
+    this.$store.commit("loadToken")
     if (this.$store.getters.hasLogin){
       this.$http.updateAuth()
       this.$http.post(
@@ -34,10 +35,30 @@ export default {
           {}
       ).then((res)=>{
         this.$store.commit('init',res.data)
-        this.$router.replace("/home/index")
+        this.$store.commit('setToken',res.data.token)
+        this.$http.updateAuth()
+
+        // 跳转
+        if (this.$route.query.redirect) {
+          this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
+        }else{
+          this.$router.replace('/home/index')
+        }
       }).catch((err)=>{
-        console.log(err.msg)
+        this.$store.commit('quit')
       })
+
+    }else{
+      this.$store.commit('quit')
+    }
+  },
+  methods:{
+    gotoLogin(){
+      if (this.$route.query.redirect){
+        this.$router.push('/login?redirect='+this.$route.query.redirect)
+      }else{
+        this.$router.push('/login')
+      }
 
     }
   }
