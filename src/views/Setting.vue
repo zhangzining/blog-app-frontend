@@ -6,17 +6,21 @@
         align="center"
         height="60px"
     >
-        <v-col cols="4" class="text-left pl-0">
-          <v-btn icon @click="$router.back()" class=" justify-start" >
-            <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
-          </v-btn>
-        </v-col>
-        <v-col cols="4">
-          <div class="pa-auto">
-            设置
-          </div>
-        </v-col>
-        <v-col cols="4"></v-col>
+      <v-container >
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              设置
+            </div>
+          </v-col>
+          <v-col cols="3"></v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
     <v-container class="mt-15 pa-0">
       <v-row justify="center" class="mt-5">
@@ -69,6 +73,16 @@
                   <v-list-item-title class="py-0">修改密码</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
+              <v-list-item class="ml-4" @click="doLogOut">
+                <v-list-item-icon>
+                  <v-icon color="red">
+                    mdi-logout-variant
+                  </v-icon>
+                </v-list-item-icon>
+                <v-list-item-content>
+                  <v-list-item-title class="py-0 red--text">退出登录</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
             </v-list-group>
             <v-list-group prepend-icon="mdi-information-outline">
               <template v-slot:activator>
@@ -103,17 +117,6 @@
         </v-col>
       </v-row>
     </v-container>
-    <v-bottom-navigation
-        fixed
-        align="center"
-    >
-      <v-col cols="2">
-      </v-col>
-      <v-col cols="8">
-        <v-btn color="warning" class="full-width full-height" rounded>退出登录</v-btn>
-      </v-col>
-      <v-col cols="2"></v-col>
-    </v-bottom-navigation>
   </v-main>
 </template>
 
@@ -121,8 +124,13 @@
 export default {
   name: "Setting",
   data: () => ({
-    width: true,
-  })
+  }),
+  methods:{
+    doLogOut(){
+      this.$store.commit('quit')
+      this.$router.replace("/open")
+    }
+  }
 }
 </script>
 

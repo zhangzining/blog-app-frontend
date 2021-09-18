@@ -7,24 +7,32 @@
         style="background-image:linear-gradient(#B26AFC,#c99bff);"
         height="60px"
     >
-
-      <v-btn icon>
-        <v-icon color="white">mdi-barcode-scan</v-icon>
-      </v-btn>
-      <v-chip color="white" class="full-width" to="/search">
-        <v-icon size="20">mdi-magnify</v-icon>
-        &nbsp;搜索
-      </v-chip>
-      <v-btn icon to="/messages">
-        <v-badge
-            color="red"
-            dot
-            :value="5"
-        >
-        <v-icon color="white" >mdi-message-text-outline</v-icon>
-        </v-badge>
-      </v-btn>
-
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="1" class="text-left px-0">
+            <v-btn icon class="ml-n3" >
+              <v-icon color="white">mdi-barcode-scan</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="10" class="">
+            <v-chip color="white" class="full-width mt-2" to="/search">
+              <v-icon size="20">mdi-magnify</v-icon>
+              &nbsp;搜索
+            </v-chip>
+          </v-col>
+          <v-col cols="1" class="text-right px-0">
+            <v-btn icon to="/messages" class="ml-n2">
+              <v-badge
+                  color="red"
+                  dot
+                  :value="5"
+              >
+                <v-icon color="white" >mdi-message-text-outline</v-icon>
+              </v-badge>
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
       <v-container class="carousel-bg pt-15 pb-1">
       <v-carousel
@@ -80,7 +88,7 @@
             <v-row >
 
               <v-col cols="4" class="py-0 pr-1">
-                <v-img  class="py-0 full-width full-height radius-4" height="90px"
+                <v-img  class="py-0 full-width full-height radius-4"
                     src="https://cdn.vuetifyjs.com/images/cards/cooking.png"
                 ></v-img>
               </v-col>

@@ -7,32 +7,44 @@
         align="center"
         height="60px"
     >
-      <v-btn icon to="/setting">
-        <v-icon>mdi-cog-outline</v-icon>
-      </v-btn>
-      <span class="mx-auto">我的</span>
-      <v-btn icon to="/messages">
-        <v-badge
-            color="red"
-            dot
-            :value="5"
-        >
-        <v-icon>mdi-message-text-outline</v-icon>
-        </v-badge>
-      </v-btn>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon to="/setting" class="ml-n3" >
+              <v-icon>mdi-cog-outline</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              我的
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+            <v-btn icon to="/messages" class="mr-n3">
+              <v-badge
+                  color="red"
+                  dot
+                  :value="5"
+              >
+                <v-icon>mdi-message-text-outline</v-icon>
+              </v-badge>
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
 
     <v-container class="mt-15">
 <!--      头像等-->
-      <v-row no-gutters class="px-3 mt-2">
-        <v-col cols="4">
+      <v-row no-gutters class="px-3 mt-2" justify="space-around">
+        <v-col cols="4" class="text-center">
           <v-avatar size="85" color="grey lighten-3" @click="showImage(avatar,true)">
             <img v-if="avatar"
                 :src="avatar"
             >
           </v-avatar>
         </v-col>
-        <v-col cols="8">
+        <v-col cols="8" class="">
           <div class="text-h6 font-weight-bold" >{{nickname}}</div>
           <div class="text-subtitle-2">{{description}}</div>
           <div class="text-caption" v-if="scores">{{scores[0]}}|{{scores[1]}}|{{scores[2]}}|{{scores[3]}}</div>
@@ -114,6 +126,9 @@ export default {
   }),
   mounted() {
     this.scores = this.$store.getters.getScores;
+    if (this.scores){
+      this.scores = this.scores.map(a=>a.split(":")[1])
+    }
     this.description = this.$store.state.description
     this.nickname = this.$store.state.nickname
     this.avatar = this.$store.getters.getAvatar

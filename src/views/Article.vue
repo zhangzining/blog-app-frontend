@@ -5,32 +5,38 @@
         align="center"
         height="60px"
     >
-      <v-col cols="2" class="text-left pl-0">
-        <v-btn small icon @click="$router.back()" class="justify-start">
-          <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-        </v-btn>
-      </v-col>
-      <v-col cols="8" class="text-center text-truncate">
-      </v-col>
-      <v-col cols="2" class="pr-0 text-right">
-        <v-menu offset-y>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-                small
-                icon
-                v-bind="attrs"
-                v-on="on"
-            >
-              <v-icon class="lighten-4">mdi-dots-vertical</v-icon>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="2" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
             </v-btn>
-          </template>
-          <v-list dense>
-            <v-list-item dense>
-              <v-list-item-title>举报</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-      </v-col>
+          </v-col>
+          <v-col cols="8">
+            <div class="mt-3">
+            </div>
+          </v-col>
+          <v-col cols="2" class="text-right pr-0 pt-5">
+            <v-menu offset-y >
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    small
+                    icon
+                    v-bind="attrs"
+                    v-on="on"
+                >
+                  <v-icon class="lighten-4">mdi-dots-vertical</v-icon>
+                </v-btn>
+              </template>
+              <v-list dense>
+                <v-list-item dense>
+                  <v-list-item-title>举报</v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
 
     <v-container >
@@ -40,10 +46,10 @@
           {{title}}
         </v-col>
       </v-row>
-      <v-divider class="my-2 "></v-divider>
+      <v-divider class="my-2"></v-divider>
 <!--      头像-->
       <v-row>
-        <v-col cols="2">
+        <v-col cols="2" class="text-center">
           <v-avatar @click="showImage('https://picsum.photos/id/11/500/300',true)">
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>
@@ -99,10 +105,8 @@
           10
         </v-col>
       </v-row>
+      <v-divider class="mb-3 mt-5"  id="comments"></v-divider>
     </v-container>
-
-    <v-divider class="my-3 "  id="comments"></v-divider>
-
 
     <v-container v-show="showAddComment">
       <!--      添加评论-->
@@ -136,10 +140,11 @@
         </v-col>
       </v-row>
     </v-container>
+
     <v-container v-if="showComments" class="mb-15">
       <!--      用户评论-->
       <v-row v-for="i in 10" :key="i">
-        <v-col cols="2">
+        <v-col cols="2" class="text-center">
           <v-avatar>
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>

@@ -6,29 +6,33 @@
         align="center"
         height="60px"
     >
-      <v-col cols="2" class="text-left pl-0">
-        <v-btn icon @click="$router.back()" class=" justify-start">
-          <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-        </v-btn>
-      </v-col>
-      <v-col cols="8">
-        <div class="text-center">
-          消息详情
-        </div>
-      </v-col>
-      <v-col cols="2" class="pr-0 text-right">
-      </v-col>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              消息详情
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
 
     <v-container class="mt-15">
       <!--      头像-->
-      <v-row>
-        <v-col cols="2">
-          <v-avatar @click="showImage('https://picsum.photos/id/11/500/300',true)">
+      <v-row justify="space-around" no-gutters>
+        <v-col cols="3" class="text-center">
+          <v-avatar size="60" @click="showImage('https://picsum.photos/id/11/500/300',true)">
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>
         </v-col>
-        <v-col cols="10">
+        <v-col cols="9">
           <v-row class="pt-2">
             <v-col cols="12" class="pb-0 pt-1">
               <span class="text-subtitle-1 text-truncate">用户名</span>

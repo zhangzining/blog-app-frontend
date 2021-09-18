@@ -25,7 +25,7 @@
 <script>
 export default {
   name: "Opening",
-  mounted() {
+  beforeMount() {
     // 验证用户登录
     this.$store.commit("loadToken")
     if (this.$store.getters.hasLogin){

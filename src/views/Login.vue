@@ -249,6 +249,10 @@ export default {
       this.loginForms[index].posting = true
       let data = this.loginData[index]
       this.$http.post("user/login", data, {}).then(res=>{
+        if (parseInt(res.data.privilege) > 1){
+          console.log("admin User")
+        }
+
         this.loginForms[index].posting = false
         this.$emit('toast','登录成功',1000)
         this.$store.commit('init',res.data)

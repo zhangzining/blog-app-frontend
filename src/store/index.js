@@ -22,6 +22,7 @@ export default new Vuex.Store({
     phone:'',
     description: '',
     skinType:'',
+    privilege:'',
   },
   mutations: {
     setToken(state,token) {
@@ -51,6 +52,7 @@ export default new Vuex.Store({
       state.description = ''
       state.skinType = ''
       state.remember = ''
+      state.privilege = ''
       window.localStorage.removeItem("token")
       window.localStorage.removeItem("remember")
     },

@@ -173,7 +173,7 @@
                   </v-checkbox>
 
                 </v-col>
-                <v-col cols="auto" >
+                <v-col cols="auto" class="ml-auto">
                   <v-chip outlined color="primary" small to="/login">已有账号</v-chip>
                 </v-col>
               </v-row>

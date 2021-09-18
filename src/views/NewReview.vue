@@ -7,18 +7,27 @@
         height="60px"
         color="secondary"
     >
-
-      <v-btn icon @click="$router.back()">
-        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-      </v-btn>
-      <v-card-title>
-        产品点评
-      </v-card-title>
-      <v-btn icon class="ml-auto">
-        <v-icon color="lighten-1" size="30">mdi-check</v-icon>
-      </v-btn>
-
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              产品点评
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+            <v-btn icon class="mr-n3">
+              <v-icon color="lighten-1" size="30">mdi-check</v-icon>
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
+
     <v-container class="mt-15">
       <v-row>
         <v-col class="py-0">

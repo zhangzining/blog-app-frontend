@@ -7,14 +7,20 @@
         height="60px"
         color="white"
     >
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="12" class="px-0">
+            <v-chip color="grey lighten-2" class="full-width" to="/search">
+              <v-icon size="20" color="grey lighten-1">mdi-magnify</v-icon>
+              &nbsp;<span class="text--lighten-1">搜索感兴趣的文章</span>
+            </v-chip>
+          </v-col>
+        </v-row>
+      </v-container>
 
-      <v-chip color="grey lighten-2" class="full-width" to="/search">
-        <v-icon size="20" color="grey lighten-1">mdi-magnify</v-icon>
-        &nbsp;<span class="text--lighten-1">搜索感兴趣的文章</span>
-      </v-chip>
 
     </v-app-bar>
-    <v-container class="pt-15" >
+    <v-container class="pt-15">
       <v-tabs
           v-model="tabModel"
           center-active
@@ -55,8 +61,8 @@
               </v-list-item-avatar>
 
               <v-list-item-content>
-                <v-list-item-title >{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle >{{li.subtitle}}</v-list-item-subtitle>
+                <v-list-item-title>{{ li.title }}</v-list-item-title>
+                <v-list-item-subtitle>{{ li.subtitle }}</v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>
@@ -70,8 +76,8 @@
               </v-list-item-avatar>
 
               <v-list-item-content>
-                <v-list-item-title >{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle >{{li.subtitle}}</v-list-item-subtitle>
+                <v-list-item-title>{{ li.title }}</v-list-item-title>
+                <v-list-item-subtitle>{{ li.subtitle }}</v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>
@@ -81,11 +87,12 @@
           <v-list three-line>
             <v-list-item v-for="(li,index) in searchResult[2].list" :key="index">
               <v-list-item-avatar rounded size="70">
-                <v-avatar color="secondary" rounded size="70"><span class="white--text text-h5">{{ li.title }}</span></v-avatar>
+                <v-avatar color="secondary" rounded size="70"><span class="white--text text-h5">{{ li.title }}</span>
+                </v-avatar>
               </v-list-item-avatar>
               <v-list-item-content>
-                <v-list-item-title >{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle >{{li.subtitle}}</v-list-item-subtitle>
+                <v-list-item-title>{{ li.title }}</v-list-item-title>
+                <v-list-item-subtitle>{{ li.subtitle }}</v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>

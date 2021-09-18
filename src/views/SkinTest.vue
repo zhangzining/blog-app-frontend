@@ -2,17 +2,28 @@
   <v-main>
     <!--    step 1 选择年龄-->
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"
         height="60px"
         v-if="step===1"
     >
-      <v-btn icon @click="$router.back()">
-        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-      </v-btn>
-      <span>选择性别与生日</span>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              选择性别与生日
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
     <v-container class="mt-15" v-if="step===1">
       <v-row justify="center">
@@ -29,12 +40,12 @@
       </v-row>
       <v-row justify="center">
         <v-col cols="auto" class="mr-13">
-          <v-avatar size="75" :color="gender===0?'primary':'grey lighten-2'" @click="gender=0">
+          <v-avatar size="75" :color="gender==='0'?'primary':'grey lighten-2'" @click="gender='0'">
             <span class="white--text text-h5">男</span>
           </v-avatar>
         </v-col>
         <v-col cols="auto">
-          <v-avatar size="75" :color="gender===1?'pink accent-1':'grey lighten-2'" @click="gender=1">
+          <v-avatar size="75" :color="gender==='1'?'pink accent-1':'grey lighten-2'" @click="gender='1'">
             <span class="white--text text-h5">女</span>
           </v-avatar>
         </v-col>
@@ -49,12 +60,12 @@
                        :month-format="monthFormat"
                        :weekday-format="weekdayFormat"
                        :header-date-format="headerDateFormat"
-                       :color="gender===1?'pink accent-1':'primary'"
+                       :color="gender==='1'?'pink accent-1':'primary'"
                        class="mb-2"
         ></v-date-picker>
       </v-row>
       <v-row justify="center">
-        <v-col cols="10" class="py-0">
+        <v-col cols="10" sm="6" class="py-0">
           <v-btn block rounded color="primary" elevation="0" @click="checkGender">
             下一步
           </v-btn>
@@ -64,17 +75,28 @@
 
     <!--    step 2 准备开始测试-->
     <v-app-bar
-        class="pt-1"
         flat
         fixed
         align="center"
         height="60px"
         v-if="step===2"
     >
-      <v-btn icon @click="step-=1">
-        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-      </v-btn>
-      <span>肤质测试</span>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="step-=1" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              肤质测试
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
     <v-container class="mt-15" v-if="step===2">
 
@@ -147,29 +169,38 @@
 
     <!--    step 3 测试题目-->
     <v-app-bar
-        class="pt-1 text-center"
+        class="text-center"
         flat
         fixed
         align="center"
         height="60px"
         v-if="step===3"
     >
-      <v-btn icon @click="quitOverlay=true" v-if="canQuit">
-        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-      </v-btn>
-      <v-btn icon @click="prevQuestion" v-else>
-        <v-icon color="lighten-1">mdi-chevron-left</v-icon>
-      </v-btn>
-
-      <span class="mx-auto">第{{ questionIndex + 1 }}题/共{{ currentQuestions.length }}题</span>
-
-      <v-btn icon @click="checkAnswers" v-if="canCommit" >
-        <v-icon color="lighten-1">mdi-check</v-icon>
-      </v-btn>
-      <v-btn icon @click="nextQuestion" v-else >
-        <v-icon color="lighten-1">mdi-chevron-right</v-icon>
-      </v-btn>
-
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="3" class="text-left pl-0">
+            <v-btn icon @click="quitOverlay=true" class="ml-n3" v-if="canQuit">
+              <v-icon color="lighten-1">mdi-arrow-left</v-icon>
+            </v-btn>
+            <v-btn icon @click="prevQuestion" class="ml-n3" v-else>
+              <v-icon color="lighten-1">mdi-chevron-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="6">
+            <div class="mt-3">
+              第{{ questionIndex + 1 }}题/共{{ currentQuestions.length }}题
+            </div>
+          </v-col>
+          <v-col cols="3" class="text-right pr-0">
+            <v-btn icon @click="checkAnswers" class="ml-n3" v-if="canCommit">
+              <v-icon color="lighten-1">mdi-check</v-icon>
+            </v-btn>
+            <v-btn icon @click="nextQuestion" class="ml-n3" v-else>
+              <v-icon color="lighten-1">mdi-chevron-right</v-icon>
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
     <v-container class="pt-15 full-height" v-if="step===3">
       <v-row class="mt-1" justify="center" v-if="currentQuestionsIndex === 0">
@@ -250,7 +281,9 @@
         </v-col>
       </v-row>
     </v-container>
-    <div  v-if="step===3" class="bottom-hint">
+
+    <!--    底部小提示-->
+    <div v-if="step===3" class="bottom-hint">
       <p class=" text-caption text-center grey--text">该测试由权威皮肤科医生Dr.ZhangYanwen提供支持</p>
     </div>
 
@@ -275,7 +308,7 @@
           <v-card-title>提示</v-card-title>
           <v-card-subtitle v-if="finished">确定提交吗？</v-card-subtitle>
           <v-card-subtitle v-else>第 {{ blankQuestions }} 题还没答哦</v-card-subtitle>
-          <v-card-text  class="d-flex justify-space-around">
+          <v-card-text class="d-flex justify-space-around">
             <v-btn light elevation="0" class="d-flex" color="lighten-4" @click="finishOverlay=false">取消</v-btn>
             <v-btn light elevation="0" class="d-flex" color="primary" @click="submitAnswers" v-if="finished">提交</v-btn>
           </v-card-text>
@@ -287,7 +320,7 @@
 </template>
 
 <script>
-import {allQuestions,SCORES} from "../util/skinTestQuestions"
+import {allQuestions, SCORES, levels} from "../util/skinTestQuestions"
 
 export default {
   name: "SkinTest",
@@ -296,23 +329,25 @@ export default {
 
     birthday: '',
     gender: '',
+    uid:'',
+    skinType:'',
 
     quitOverlay: false,
-    finishOverlay:false,
-    finished:false,
+    finishOverlay: false,
+    finished: false,
 
-    blankQuestions:'',
+    blankQuestions: '',
 
-    score:[],
+    score: [],
 
     // 在二级中的index
     questionIndex: 0,
     // 在一级中的index
-    currentQuestionsIndex:0,
-    currentQuestionsName:'',
+    currentQuestionsIndex: 0,
+    currentQuestionsName: '',
     currentQuestions: '',
 
-    answers:'',
+    answers: '',
     currentAnswer: undefined,
   }),
   methods: {
@@ -332,107 +367,131 @@ export default {
         return `${b[0]}年`
       }
     },
-    checkGender(){
-      if (this.gender==='' || this.birthday=== ''){
-        this.$emit('toast','请先选择性别与年龄',2000,true)
-      }else{
-        this.step+=1
+    checkGender() {
+      if (this.gender === '' || this.birthday === '') {
+        this.$emit('toast', '请先选择性别与年龄', 2000, true)
+      } else {
+        this.step += 1
       }
     },
-    submitAnswers(){
+    submitAnswers() {
       // 提交得分并跳转到/home/skin
-      this.$store.commit("setScore",this.score)
-      this.$router.push('/home/skin')
+      this.skinType = []
+      this.score=[44,72,40,80]
+      for (let i = 0; i < this.score.length; i++) {
+        for (let j = levels[i].length-1; j >= 0; j--) {
+          if (this.score[i]>=levels[i][j].level){
+            this.skinType.push(levels[i][j])
+            break
+          }
+        }
+      }
+      // console.log('onCommit')
+      // console.log(this.skinType)
+      this.skinType = this.skinType.map(a=>`${a.alias}:${a.type}`).join('|')
+      // console.log(this.skinType)
+
+      let data ={
+        uid:this.uid,
+        gender:this.gender,
+        birthday:this.birthday,
+        skinType:this.skinType
+      }
+      this.$http.post('user/changeInfo',data).then(res=>{
+        this.$emit('toast','提交成功')
+        this.$store.commit('init',res.data)
+        this.$router.replace('/home/index?redirect=/home/skin')
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
     },
-    checkAnswers(){
+    checkAnswers() {
       // 保存答案
       this.answers[this.currentQuestionsIndex][this.questionIndex] = this.currentAnswer
 
       let err = []
       for (let i = 0; i < this.answers.length; i++) {
-        this.score[i]=0
+        this.score[i] = 0
         for (let j = 0; j < this.answers[i].length; j++) {
           // if (this.answers[i][j]>=0){
           //   console.log(`${i}-${j} next ${SCORES[this.answers[i][j]]}`)
           // }else{
           //   console.log(`${i}-${j} next empty`)
           // }
-          if (this.answers[i][j]>=0){
-            this.score[i]+=SCORES[this.answers[i][j]]
-          }else{
-            err.push(`${i+1}-${j+1}`)
+          if (this.answers[i][j] >= 0) {
+            this.score[i] += SCORES[this.answers[i][j]]
+          } else {
+            err.push(`${i + 1}-${j + 1}`)
           }
         }
       }
 
-      if (err.length!==0){
-        this.blankQuestions=err.join(',')
+      if (err.length !== 0) {
+        this.blankQuestions = err.join(',')
         this.finished = false
-      }else{
+      } else {
         this.finished = true
       }
 
       this.finishOverlay = true
-      console.log(err)
-      console.log(this.score)
+      // console.log(err)
+      // console.log(this.score)
     },
-    prevQuestion(){
+    prevQuestion() {
       // 当在同一个二级数组中时，切换二级index
-      if (this.questionIndex !== 0){
+      if (this.questionIndex !== 0) {
         // 保存答案
         this.answers[this.currentQuestionsIndex][this.questionIndex] = this.currentAnswer
         // 切换题目
-        this.questionIndex-=1
+        this.questionIndex -= 1
         this.currentAnswer = this.answers[this.currentQuestionsIndex][this.questionIndex]
       }
       // 当在边缘时，切换一级和二级index
-      else if (this.questionIndex ===0 && this.currentQuestionsIndex !== 0){
+      else if (this.questionIndex === 0 && this.currentQuestionsIndex !== 0) {
         // 保存答案
         this.answers[this.currentQuestionsIndex][this.questionIndex] = this.currentAnswer
         // 切换题目
-        this.currentQuestionsIndex-=1
-        this.questionIndex = allQuestions[this.currentQuestionsIndex].questions.length-1
+        this.currentQuestionsIndex -= 1
+        this.questionIndex = allQuestions[this.currentQuestionsIndex].questions.length - 1
         this.currentQuestions = allQuestions[this.currentQuestionsIndex].questions
         this.currentQuestionsName = allQuestions[this.currentQuestionsIndex].type
         this.currentAnswer = this.answers[this.currentQuestionsIndex][this.questionIndex]
       }
     },
-    nextQuestion(){
+    nextQuestion() {
       // 当在同一个二级数组中时，切换二级index
-      if (this.questionIndex !== this.currentQuestions.length-1){
+      if (this.questionIndex !== this.currentQuestions.length - 1) {
         // 保存答案
         this.answers[this.currentQuestionsIndex][this.questionIndex] = this.currentAnswer
         // 切换题目
-        this.questionIndex+=1
+        this.questionIndex += 1
         this.currentAnswer = this.answers[this.currentQuestionsIndex][this.questionIndex]
       }
       // 当在边缘时，切换一级和二级index
-      else if (this.questionIndex === this.currentQuestions.length-1 && this.currentQuestionsIndex !== allQuestions.length-1){
+      else if (this.questionIndex === this.currentQuestions.length - 1 && this.currentQuestionsIndex !== allQuestions.length - 1) {
         // 保存答案
         this.answers[this.currentQuestionsIndex][this.questionIndex] = this.currentAnswer
         // 切换题目
-        this.currentQuestionsIndex+=1
+        this.currentQuestionsIndex += 1
         this.questionIndex = 0
         this.currentQuestions = allQuestions[this.currentQuestionsIndex].questions
         this.currentQuestionsName = allQuestions[this.currentQuestionsIndex].type
         this.currentAnswer = this.answers[this.currentQuestionsIndex][this.questionIndex]
       }
-    }
+    },
   },
-  computed:{
-    canQuit(){
+  computed: {
+    canQuit() {
       return this.currentQuestionsIndex === 0 && this.questionIndex === 0
     },
-    canCommit(){
-      return this.currentQuestionsIndex === allQuestions.length-1 && this.questionIndex === this.currentQuestions.length-1
+    canCommit() {
+      return this.currentQuestionsIndex === allQuestions.length - 1 && this.questionIndex === this.currentQuestions.length - 1
     }
   },
   mounted() {
-    if (this.$store.getters.getScores){
-      this.step = 2
-      this.birthday = this.$store.state.birthday
-      this.gender = this.$store.state.gender
-    }
+    this.birthday = this.$store.state.birthday
+    this.gender = this.$store.state.gender
+    this.uid = this.$store.state.uid
     this.currentQuestionsIndex = 0;
     this.currentQuestions = allQuestions[this.currentQuestionsIndex].questions;
     this.currentQuestionsName = allQuestions[this.currentQuestionsIndex].type
@@ -444,14 +503,15 @@ export default {
       arr[i] = new Array(len)
     }
     this.answers = arr;
+
   }
 }
 </script>
 
 <style scoped>
-.bottom-hint{
+.bottom-hint {
   position: absolute;
   bottom: 15px;
-width: 100%;
+  width: 100%;
 }
 </style>

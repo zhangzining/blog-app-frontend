@@ -1,27 +1,34 @@
 <template>
-  <v-main>
+  <v-main class="full-height">
     <v-app-bar
         flat
         fixed
         align="center"
         height="60px"
     >
-
-      <v-btn icon @click="$router.back()">
-        <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-      </v-btn>
-      <v-text-field
-          class="mt-6"
-          placeholder="搜索"
-          rounded
-          background-color="grey lighten-2"
-          v-model="searchText"
-      ></v-text-field>
-      <v-btn icon >
-        <v-icon color="lighten-1">mdi-magnify</v-icon>
-      </v-btn>
-
-
+      <v-container class="full-width">
+        <v-row justify="center" class="py-0" >
+          <v-col class="text-left px-0 mr-n6">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="9" class="px-0">
+            <v-text-field
+                placeholder="搜索"
+                rounded
+                background-color="grey lighten-2"
+                v-model="searchText"
+                class="mt-2 mb-n3"
+            ></v-text-field>
+          </v-col>
+          <v-col class="text-right px-0 ml-n6">
+            <v-btn icon  class="mr-n3">
+              <v-icon color="lighten-1">mdi-magnify</v-icon>
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
 
     <v-container class="pt-15" v-if="!isSearching">

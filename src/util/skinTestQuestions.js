@@ -219,57 +219,57 @@ export let SCORES=[
 export let levels = [
   [
     {
-      level: 16,
+      level: 11,
       type: '非常干性',
       alias:'D'
-      }, {
-      level: 26,
+    }, {
+      level: 19,
       type: '轻度干性',
       alias: 'D'
     }, {
-      level: 33,
+      level: 27,
       type: '轻度油性',
       alias: 'O'
     }, {
-      level: 44,
+      level: 35,
       type: '非常油性',
       alias: 'O'
     }
   ], [
     {
-      level: 24,
+      level: 18,
       type: '非常耐受',
       alias:'R'
     }, {
-      level: 29,
+      level: 32,
       type: '轻度耐受',
       alias:'R'
     }, {
-      level: 33,
+      level: 45,
       type: '轻度敏感',
       alias:'S'
     }, {
-      level: 72,
+      level: 60,
       type: '非常敏感',
       alias:'S'
     }
   ], [
     {
-      level: 30,
+      level: 10,
       type: '非色素沉着',
       alias:'N'
     }, {
-      level: 45,
+      level: 25,
       type: '色素沉着',
       alias:'P'
     }
   ],[
     {
-      level: 40,
+      level: 20,
       type: '紧致性',
       alias:'T'
     }, {
-      level: 85,
+      level: 50,
       type: '皱纹性',
       alias:'W'
     }
