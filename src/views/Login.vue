@@ -249,16 +249,18 @@ export default {
       this.loginForms[index].posting = true
       let data = this.loginData[index]
       this.$http.post("user/login", data, {}).then(res=>{
-        if (parseInt(res.data.privilege) > 1){
-          console.log("admin User")
-        }
-
         this.loginForms[index].posting = false
         this.$emit('toast','登录成功',1000)
         this.$store.commit('init',res.data)
         this.$store.commit('setToken',res.data.token)
         this.$http.updateAuth()
         window.localStorage.setItem("remember", data.remember)
+        if (this.$store.getters.isAdmin){
+          this.$router.replace('/admin/index')
+          console.log("admin User")
+          return
+        }
+
         if (this.$route.query.redirect) {
           this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
         }else{

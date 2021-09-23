@@ -1,20 +1,12 @@
 <template>
-  <v-main>
-    <v-app-bar>
-
-    </v-app-bar>
-    <v-navigation-drawer>
-
-    </v-navigation-drawer>
-    <v-content>
-
-    </v-content>
-    <v-bottom-navigation>
-
-    </v-bottom-navigation>
-
-  </v-main>
-
+  <v-container fluid class="full-height">
+    <v-row>
+      <v-col cols="12">
+        <v-card-title>欢迎使用 妆典 后台管理系统</v-card-title>
+        <v-card-title>点击左侧菜单栏进入管理页面</v-card-title>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script>

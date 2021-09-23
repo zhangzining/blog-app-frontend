@@ -26,41 +26,28 @@ const routes = [
   {path: '/messages', name: 'Messages', component: () => import("../views/Messages.vue"), meta: {auth: true}},
 
   {path: '/message/:mid', name: 'Message', component: () => import("../views/Message.vue"), meta: {auth: true}},
-  {
-    path: '/production/:pid',
-    name: 'Production',
-    component: () => import("../views/Production.vue"),
-    meta: {auth: true}
-  },
+  {path: '/production/:pid', name: 'Production', component: () => import("../views/Production.vue"), meta: {auth: true}},
   {path: '/article/:aid', name: 'Article', component: () => import("../views/Article.vue"), meta: {auth: true}},
   {path: '/userInfo/:uid', name: 'UserInfo', component: () => import("../views/UserInfo.vue"), meta: {auth: true}},
 
   {path: '/register', name: 'Register', component: () => import('../views/Register.vue')},
   {path: '/login', name: 'Login', component: () => import('../views/Login.vue')},
   {path: '/forget', name: 'Forget', component: () => import('../views/Forget.vue')},
+
   {path: '/util', name: 'Util', component: () => import('../views/Util.vue')},
 
   {path: '/setting', name: 'Setting', component: () => import('../views/Setting.vue'), meta: {auth: true}},
   {path: '/setting/account', name: 'Account', component: () => import('../views/Account.vue'), meta: {auth: true}},
-  {
-    path: '/setting/changePhone',
-    name: 'Phone',
-    component: () => import('../views/ChangePhone.vue'),
-    meta: {auth: true}
-  },
-  {
-    path: '/setting/changeEmail',
-    name: 'Email',
-    component: () => import('../views/ChangeEmail.vue'),
-    meta: {auth: true}
-  },
-  {
-    path: '/setting/changePassword',
-    name: 'Password',
-    component: () => import('../views/ChangePassword.vue'),
-    meta: {auth: true}
-  },
-  // {path: '/space', component: () => import('../views/Space.vue'),meta: {auth: true}}, // auth true
+  {path: '/setting/changePhone', name: 'Phone', component: () => import('../views/ChangePhone.vue'), meta: {auth: true}},
+  {path: '/setting/changeEmail', name: 'Email', component: () => import('../views/ChangeEmail.vue'), meta: {auth: true}},
+  {path: '/setting/changePassword', name: 'Password', component: () => import('../views/ChangePassword.vue'), meta: {auth: true}},
+
+  {path: '/admin', name: 'Admin', component: () => import("../views/admin/Home.vue"), redirect: '/admin/index',
+    children:[
+      {path: 'index', component: () => import('../views/admin/Index.vue'),meta: {auth: true}},
+      {path: 'menuManage', component: () => import('../views/admin/MenuManage.vue'),meta: {auth: true}},
+    ]
+  }
   // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true
   // {path: '/item/:itemid', component: () => import('../views/Item.vue'),meta: {auth: true}}, // auth true
   // {path: '/user/:uuid', component: () => import('../views/User.vue'),meta: {auth: true}}, // auth true
@@ -83,10 +70,12 @@ const router = new VueRouter({
   routes,
 })
 router.beforeEach((to, from, next) => {
+  // 规避循环路由
   if (to.query.redirect===from.path){
     next(to.path)
     return
   }
+  // 路由鉴权
   if (to.meta.auth && !store.getters.hasLogin) {
     next({
       path: '/open',

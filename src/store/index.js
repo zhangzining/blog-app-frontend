@@ -36,6 +36,7 @@ export default new Vuex.Store({
       simpleCopy(data,state)
       state.birthday = state.birthday ? state.birthday.split(' ')[0] : undefined
       state.gender = state.gender+''
+      state.privilege = parseInt(state.privilege)
     },
     quit(state) {
       state.nickname = ''
@@ -66,6 +67,9 @@ export default new Vuex.Store({
     },
     hasProfile:(state)=>{
       return state.email !== '' && state.gender !== 0
+    },
+    isAdmin:(state)=>{
+      return state.privilege && state.privilege > 1
     },
     getScores:(state)=>{
       if (state.skinType){

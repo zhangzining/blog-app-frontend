@@ -73,6 +73,16 @@
                   <v-list-item-title class="py-0">修改密码</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
+              <v-list-item class="ml-4" to="/admin/index" replace v-if="$store.getters.isAdmin">
+                <v-list-item-icon>
+                  <v-icon color="orange">
+                    mdi-flask
+                  </v-icon>
+                </v-list-item-icon>
+                <v-list-item-content>
+                  <v-list-item-title class="py-0 orange--text">进入管理页面</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
               <v-list-item class="ml-4" @click="doLogOut">
                 <v-list-item-icon>
                   <v-icon color="red">
