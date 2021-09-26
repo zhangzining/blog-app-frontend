@@ -46,6 +46,8 @@ const routes = [
     children:[
       {path: 'index', component: () => import('../views/admin/Index.vue'),meta: {auth: true}},
       {path: 'menuManage', component: () => import('../views/admin/MenuManage.vue'),meta: {auth: true}},
+      {path: 'adminManage', component: () => import('../views/admin/AdminManage.vue'),meta: {auth: true}},
+      {path: 'productionManage', component: () => import('../views/admin/ProductionManage.vue'),meta: {auth: true}},
     ]
   }
   // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true

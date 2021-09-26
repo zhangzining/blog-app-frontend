@@ -37,7 +37,7 @@
       <v-list>
         <v-list-group
             v-for="item in menu"
-            :key="item.title"
+            :key="item.mid"
             :prepend-icon="item.icon"
             no-action
         >
@@ -49,7 +49,7 @@
 
           <v-list-item
               v-for="child in item.subMenu"
-              :key="child.title"
+              :key="child.mid"
               @click.stop="gotoMenu(child)"
               class="ml-2"
           >
@@ -62,22 +62,33 @@
     </v-navigation-drawer>
 
     <!--子页面，管理页面-->
-    <v-container fluid>
+    <v-container fluid class="full-height">
       <v-card class="full-height">
         <v-tabs show-arrows v-model="activeTab">
           <v-tab v-for="(item,index) in activeTabs" :key="index" @click.stop="changeTab(index)">
             <template v-slot:default>
               {{ item.title }}
-              <v-icon color="red" class="ml-1" @click.stop="removeTab(index)" size="20" v-if="index">mdi-close</v-icon>
+              <v-icon color="red darken-4" class="ml-1" @click.stop="removeTab(index)" size="20" v-if="index">
+                mdi-close
+              </v-icon>
             </template>
           </v-tab>
         </v-tabs>
 
-        <router-view class="full-height"/>
+        <router-view @toast="toast" @newTab="newTab" @closeTab="closeTab"/>
+        <v-snackbar
+            v-model="showToastMsg"
+            :timeout="toastTimeOut"
+        >
+          <span :class="warning?'red--text':''">
+          {{ toastMsg }}
+          </span>
+        </v-snackbar>
       </v-card>
     </v-container>
 
   </v-main>
+
 
 </template>
 
@@ -87,6 +98,11 @@ import {simpleCopy} from "../../util/util";
 export default {
   name: "Index",
   data: () => ({
+    showToastMsg: false,
+    toastMsg: '',
+    toastTimeOut: 3000,
+    warning: '',
+
     userData: {
       nickname: '你好好好',
       privilege: 0,
@@ -99,19 +115,41 @@ export default {
     ],
     activeTab: 0,
     menu: [
-      {
-        title: 'zz',
-        icon: '',
-        subMenu: [
-          {title: 'aa', route: ''}
-        ]
-      }
+      // {
+      //   title: 'zz',
+      //   icon: '',
+      //   subMenu: [
+      //     {title: 'aa', route: ''}
+      //   ]
+      // }
     ],
   }),
   methods: {
+    toast(msg, timeOut = 3000, warning = false) {
+      this.showToastMsg = true;
+      this.toastTimeOut = timeOut
+      this.toastMsg = msg
+      this.warning = warning
+    },
+    // 这两个方法仅供手动使用
+    newTab(item){
+      console.log('打开新tab ',item.title)
+      this.activeTabs.push(item)
+      this.activeTab+=1
+    },
+    closeTab(item){
+      for (let i = 0; i < this.activeTabs.length; i++) {
+        if (this.activeTabs[i].route===item.route){
+          console.log('关闭tab ',this.activeTabs[i].title)
+          this.activeTabs.splice(i,1)
+          this.changeTab(i-1)
+          break;
+        }
+      }
+    },
     removeTab(index) {
       this.activeTabs.splice(index, 1);
-      this.activeTab-=1
+      this.activeTab -= 1
       this.gotoPath(this.activeTabs[this.activeTab].route)
     },
     changeTab(index) {
@@ -133,7 +171,7 @@ export default {
         this.$router.replace(path)
       }
     },
-    logout(){
+    logout() {
       this.$store.commit('quit')
       this.$router.replace('/login')
     }
@@ -146,7 +184,7 @@ export default {
       privilege: this.userData.privilege
     }
     this.$http.post('admin/menu/showMenu', data).then(res => {
-      console.log(res)
+      // console.log(res)
       this.menu = res.data
     }).catch(res => {
 

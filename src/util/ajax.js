@@ -26,12 +26,15 @@ ajax.interceptors.request.use(request => {
 )
 
 ajax.interceptors.response.use(response => {
-    if (response.data.code==="0000"){
+    if (response.data.code === "0000") {
       return response.data
-    }else{
+    } else {
       return Promise.reject(response.data)
     }
   }, error => {
+    if (error.message.includes('timeout')) {
+      return Promise.reject({msg: '请求超时，请稍后重试'})
+    }
     return Promise.reject(error.response.data)
   }
 )
