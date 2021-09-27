@@ -12,6 +12,9 @@
             :loading="loading"
             :options.sync="options"
             :server-items-length="totalUser"
+            loading-text="正在加载~"
+            no-data-text="没有数据"
+            no-results-text="找不到哦"
         >
           <template v-slot:top>
             <v-toolbar flat color="secondary">
@@ -43,9 +46,6 @@
               mdi-account-minus
             </v-icon>
           </template>
-          <template v-slot:no-data>
-            <div class="text-subtitle-1 text-center">还没有管理员</div>
-          </template>
         </v-data-table>
       </v-col>
     </v-row>
@@ -67,6 +67,9 @@
               :options.sync="newOptions"
               :server-items-length="totalNewUser"
               :loading="newLoading"
+              loading-text="正在加载~"
+              no-data-text="没有数据"
+              no-results-text="找不到哦"
           >
             <template v-slot:top>
               <v-toolbar flat>
@@ -93,9 +96,6 @@
               >
                 mdi-account-plus
               </v-icon>
-            </template>
-            <template v-slot:no-data>
-              <div class="text-subtitle-1 text-center" >没有用户</div>
             </template>
           </v-data-table>
         </v-card-text>

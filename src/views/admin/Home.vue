@@ -135,7 +135,8 @@ export default {
     newTab(item){
       console.log('打开新tab ',item.title)
       this.activeTabs.push(item)
-      this.activeTab+=1
+      // console.log(this.activeTabs.length)
+      this.changeTab(this.activeTabs.length-1)
     },
     closeTab(item){
       for (let i = 0; i < this.activeTabs.length; i++) {

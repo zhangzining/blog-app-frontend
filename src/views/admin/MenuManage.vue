@@ -15,6 +15,9 @@
             :loading="loading"
             :options.sync="options"
             :server-items-length="total"
+            loading-text="正在加载~"
+            no-data-text="没有数据"
+            no-results-text="找不到哦"
         >
           <template v-slot:top>
             <v-toolbar flat color="secondary">
@@ -34,6 +37,9 @@
                   item-key="mid"
                   hide-default-footer
                   class="elevation-1"
+                  loading-text="正在加载~"
+                  no-data-text="没有数据"
+                  no-results-text="找不到哦"
               >
                 <template v-slot:top>
                   <v-toolbar flat color="secondary lighten-1">
@@ -57,9 +63,6 @@
                     mdi-delete
                   </v-icon>
                 </template>
-                <template v-slot:no-data>
-                  <div class="text-subtitle-1 text-center">还没有菜单项</div>
-                </template>
               </v-data-table>
             </td>
             <!--            子菜单 表格 end -->
@@ -77,9 +80,6 @@
             >
               mdi-delete
             </v-icon>
-          </template>
-          <template v-slot:no-data>
-            <div class="text-subtitle-1 text-center">还没有菜单项</div>
           </template>
         </v-data-table>
       </v-col>

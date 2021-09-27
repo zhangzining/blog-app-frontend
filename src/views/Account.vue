@@ -223,8 +223,9 @@ export default {
       gender: '',
       nickname: '',
       avatar: '',
-      description:'',
+      description:"",
       uid:'',
+      privilege:'',
     },
     active :{
       active0:false,
@@ -291,11 +292,10 @@ export default {
       this.imgSrc = ''
     },
     commit(){
-      // todo commit update
-      console.log("aaa")
       if(!(rules.required(this.modifyingData.nickname)===true) || !(rules.maxLength(15)(this.modifyingData.nickname)===true)){
         this.active.active0 = true
         this.$nextTick(()=>{
+          console.log("tick nick")
           this.$refs['nickname1'].validate(true)
         })
         return
@@ -303,6 +303,7 @@ export default {
       if (!(rules.maxLength(30)(this.modifyingData.description)===true)){
         this.active.active1 = true
         this.$nextTick(()=> {
+          console.log("tick desc")
           this.$refs['description1'].validate(true)
         })
         return

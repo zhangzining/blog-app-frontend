@@ -45,6 +45,11 @@ export function simpleCopy(src,dst){
   for (const key of keys) {
     dst[key] = src[key]
   }
+}export function simpleCopyBySrc(src,dst){
+  let keys = Object.keys(src)
+  for (const key of keys) {
+    dst[key] = src[key]
+  }
 }
 
 export function myNumberFormat(i){

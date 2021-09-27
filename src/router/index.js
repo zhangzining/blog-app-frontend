@@ -48,8 +48,13 @@ const routes = [
       {path: 'menuManage', component: () => import('../views/admin/MenuManage.vue'),meta: {auth: true}},
       {path: 'adminManage', component: () => import('../views/admin/AdminManage.vue'),meta: {auth: true}},
       {path: 'productionManage', component: () => import('../views/admin/ProductionManage.vue'),meta: {auth: true}},
+      {path: 'newProduction', component: () => import('../views/admin/NewProduction.vue'),meta: {auth: true}},
+      {path: 'constantManage', component: () => import('../views/admin/ConstantManage.vue'),meta: {auth: true}},
+
+      {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
     ]
-  }
+  },
+  {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
   // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true
   // {path: '/item/:itemid', component: () => import('../views/Item.vue'),meta: {auth: true}}, // auth true
   // {path: '/user/:uuid', component: () => import('../views/User.vue'),meta: {auth: true}}, // auth true
