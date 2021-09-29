@@ -66,6 +66,7 @@
 import {baseUrl, imgPrefixUrl} from "../myConfig";
 import {Quill} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
+import {printMsg} from "../util/util";
 
 Quill.register("modules/ImageExtend", ImageExtend);
 
@@ -86,7 +87,7 @@ export default {
           action: baseUrl + "file/saveImageFD",
           accept: "image/jpg, image/png, image/gif, image/jpeg",
           response: (res) => {
-            console.log(res)
+            printMsg(res)
             return baseUrl + imgPrefixUrl + res;
           },
           headers: (xhr) => {

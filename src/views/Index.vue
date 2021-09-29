@@ -127,6 +127,8 @@
 </template>
 
 <script>
+import {printMsg} from "../util/util";
+
 export default {
   name: "Index.vue",
   data: () => ({
@@ -140,7 +142,7 @@ export default {
     ],
   }),
   beforeMount() {
-    console.log(this.$route)
+    printMsg(this.$route)
     if (this.$route.query.redirect){
       this.$router.push(this.$route.query.redirect)
     }

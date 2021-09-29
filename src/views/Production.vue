@@ -154,7 +154,7 @@
 
 <!--      用户评论-->
       <v-row v-for="i in 10" :key="i">
-        <v-col cols="2">
+        <v-col cols="2" class="text-center">
           <v-avatar @click="toUserInfo(i)">
             <v-img src="@/assets/avatar.svg"></v-img>
           </v-avatar>

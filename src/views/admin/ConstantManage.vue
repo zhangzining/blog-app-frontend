@@ -27,8 +27,13 @@
     </v-row>
     <v-row>
       <v-col class="pt-0" cols="12">
-        <v-tabs vertical v-if="items.length>0"  v-model="currentTab">
-          <v-tab v-for="(item,i) in items" :key="item.cid" @change="changeTab(i)" style="text-transform: none;">
+        <v-progress-linear
+            indeterminate
+            color="primary"
+            v-if="loading"
+        ></v-progress-linear>
+        <v-tabs vertical v-if="items.length>0"  v-model="currentTab" class="full-height">
+          <v-tab v-for="(item,i) in items" :key="i" @change="changeTab(i)" style="text-transform: none;">
             <template v-slot:default>
               <span>{{ item.keyName }}({{ item.key }})</span>
               <v-icon
@@ -56,7 +61,7 @@
                   :headers="headers"
                   :items="currentKeyValues"
                   item-key="cid"
-                  class="elevation-2"
+                  class="elevation-1"
                   disable-filtering
                   disable-sort
                   hide-default-footer
@@ -308,7 +313,7 @@ export default {
         valueName: '',
       },
 
-
+      loading:false,
       searchKeyName:'',
     }
   },
@@ -372,14 +377,18 @@ export default {
       this.delDialog = true
     },
     getConstants() {
+      this.loading = true
       this.$http.post('constant/listConstant', {keyName:this.searchKeyName}).then(res => {
         this.items = res.data
         this.changeTab(0)
+        this.loading = false
       }).catch(res => {
+        this.loading = false
         this.$emit('toast', res.msg)
       })
     },
     changeTab(index) {
+      this.currentTab=index
       if (this.items[index]) {
         this.currentKeyValues = this.items[index].values
       }

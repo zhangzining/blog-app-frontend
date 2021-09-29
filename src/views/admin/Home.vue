@@ -93,7 +93,7 @@
 </template>
 
 <script>
-import {simpleCopy} from "../../util/util";
+import {printMsg, simpleCopy} from "../../util/util";
 
 export default {
   name: "Index",
@@ -133,25 +133,29 @@ export default {
     },
     // 这两个方法仅供手动使用
     newTab(item){
-      console.log('打开新tab ',item.title)
+      printMsg('打开新tab ',item.title)
       this.activeTabs.push(item)
-      // console.log(this.activeTabs.length)
+      // printMsg(this.activeTabs.length)
       this.changeTab(this.activeTabs.length-1)
     },
     closeTab(item){
       for (let i = 0; i < this.activeTabs.length; i++) {
-        if (this.activeTabs[i].route===item.route){
-          console.log('关闭tab ',this.activeTabs[i].title)
-          this.activeTabs.splice(i,1)
-          this.changeTab(i-1)
+        if (this.activeTabs[i].title===item.title){
+          printMsg('关闭tab ',this.activeTabs[i].title)
+          this.removeTab(i)
           break;
         }
       }
     },
     removeTab(index) {
-      this.activeTabs.splice(index, 1);
-      this.activeTab -= 1
-      this.gotoPath(this.activeTabs[this.activeTab].route)
+      // 当激活页是点击删除同一页
+      if (this.activeTab === index){
+        this.activeTab = index-1
+        this.gotoPath(this.activeTabs[index-1].route)
+        this.activeTabs.splice(index, 1);
+      }else{
+        this.activeTabs.splice(index, 1);
+      }
     },
     changeTab(index) {
       if (this.activeTab !== index) {
@@ -185,7 +189,7 @@ export default {
       privilege: this.userData.privilege
     }
     this.$http.post('admin/menu/showMenu', data).then(res => {
-      // console.log(res)
+      // printMsg(res)
       this.menu = res.data
     }).catch(res => {
 

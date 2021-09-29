@@ -6,3 +6,5 @@ export let timeOut=10000
 
 // upload image configuration
 export let imageSize = 100
+
+export let debugMode = true

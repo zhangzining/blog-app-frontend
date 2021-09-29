@@ -1,10 +1,13 @@
 <template>
-  <v-container>
+  <v-container fluid>
     <v-row>
       <v-col>
         <v-toolbar flat color="secondary">
           <v-toolbar-title>新建产品</v-toolbar-title>
           <v-spacer></v-spacer>
+          <v-btn icon @click="submitAdd()">
+            <v-icon>mdi-check</v-icon>
+          </v-btn>
         </v-toolbar>
       </v-col>
     </v-row>
@@ -23,6 +26,8 @@
               label="品牌"
               v-model="form.brand"
               :items="brands"
+              item-text="valueName"
+              item-value="value"
           ></v-select>
         </v-col>
         <v-col sm="4" cols="12">
@@ -30,6 +35,8 @@
               label="产品类型"
               v-model="form.type"
               :items="types"
+              item-text="valueName"
+              item-value="value"
           ></v-select>
         </v-col>
         <v-col sm="4" cols="12">
@@ -54,8 +61,10 @@
               label="产品适合肤质"
               v-model="form.forSkin"
               multiple
-              chips
               :items="skinTypes"
+              item-text="valueName"
+              item-value="value"
+              hint="默认适合所有肤质"
           ></v-select>
 
         </v-col>
@@ -63,13 +72,13 @@
           <v-textarea
               label="产品主要功效"
               v-model="form.usage"
-              :rules="[rules.required,rules.maxLength(50)]"
+              :rules="[rules.maxLength(50)]"
               :counter="50"
           ></v-textarea>
         </v-col>
         <v-col sm="8" cols="12">
           <my-image-upload
-            @onUpdate="onImgUpdate"
+              @onUpdate="onImgUpdate"
           >
 
           </my-image-upload>
@@ -77,52 +86,101 @@
 
       </v-row>
     </v-form>
+    <v-overlay :value="overlay">
+      <v-progress-circular
+          indeterminate
+          size="80"
+      ></v-progress-circular>
+      <v-card-text class="text-center px-0">正在保存</v-card-text>
+    </v-overlay>
   </v-container>
 </template>
 
 <script>
-import {rules} from "../../util/util";
+import {printMsg, rules} from "../../util/util";
 import MyImageUpload from "../../components/MyImageUpload";
 
 export default {
   name: "newProduction",
   components: {MyImageUpload},
-  data:()=>({
-    rules:rules,
-    form:{
-      title:'',
-      brand:'',
-      type:'',
-      size:'',
-      price:'',
-      usage:'',
-      forSkin:[],
-      pictures:[],
+  data: () => ({
+    rules: rules,
+    form: {
+      title: '',
+      brand: '',
+      type: '',
+      size: '',
+      price: '',
+      usage: '',
+      forSkin: [],
+      pictures: [],
     },
-    skinTypes:[],
-    types:[],
-    brands:[],
+    skinTypes: [],
+    types: [],
+    brands: [],
     pictures: [],
-
+    overlay: false,
   }),
-  methods:{
-    getKeyValues(key){
+  methods: {
+    getKeyValues(key, store) {
       let data = {
-        key:key
+        key: key
       }
       this.$http.post('constant/listConstant', data).then(res => {
-        return res.data
+        this[store] = res.data[0].values
       }).catch(res => {
-        return []
+        this[store] = []
       })
     },
-    onImgUpdate(imgs){
-      console.log(imgs.length)
-      this.form.forSkin = imgs
+    onImgUpdate(imgs) {
+      if (imgs.new) {
+        printMsg('new images: ' + imgs.new)
+      }
+      if (imgs.old) {
+        printMsg('old images: ' + imgs.old)
+      }
+      this.form.pictures = imgs.new
+    },
+    submitAdd() {
+      this.overlay = true
+      if (this.form.pictures.length > 0) {
+        let data = {base64Files: this.form.pictures}
+        this.$http.post('file/saveImages', data).then(res => {
+          this.form.pictures = res.data.map(a => a.fileName).join(',')
+          this.doCommit()
+        }).catch(res => {
+          this.overlay = false
+          printMsg(res.msg)
+        })
+      } else {
+        this.doCommit()
+      }
+    },
+    doCommit() {
+      printMsg("准备提交的数据：")
+      printMsg(this.form)
+      if (this.form.forSkin.length === 0) {
+        this.form.forSkin = this.skinTypes.map(a => a.value)
+      }else{
+        this.form.forSkin = this.skinTypes.map(a => a.value).filter(a=>this.form.forSkin.indexOf(a)!==-1)
+      }
+      this.form.forSkin = this.form.forSkin.join(',')
+
+      let data = this.form
+      this.$http.post('production/addProduction', data).then(res => {
+        this.$emit('toast',"添加成功")
+        this.$emit('closeTab',{title:'新建产品',route:'/admin/newProduction'})
+        this.overlay = false
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+        this.overlay = false
+      })
     }
   },
   mounted() {
-
+    this.getKeyValues('skinType', 'skinTypes')
+    this.getKeyValues('productionType', 'types')
+    this.getKeyValues('productionBrand', 'brands')
   }
 }
 </script>

@@ -1,3 +1,5 @@
+import {debugMode} from "../myConfig";
+
 function checkType(any) {
   return Object.prototype.toString.call(any).slice(8, -1)
 }
@@ -45,7 +47,8 @@ export function simpleCopy(src,dst){
   for (const key of keys) {
     dst[key] = src[key]
   }
-}export function simpleCopyBySrc(src,dst){
+}
+export function simpleCopyBySrc(src,dst){
   let keys = Object.keys(src)
   for (const key of keys) {
     dst[key] = src[key]
@@ -85,5 +88,11 @@ export const rules = {
   },
   maxLength: length =>{
     return value => value.length <= length || '超出长度了哦'
+  }
+}
+
+export function printMsg(msg){
+  if (debugMode){
+    console.log(msg)
   }
 }

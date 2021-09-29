@@ -321,6 +321,7 @@
 
 <script>
 import {allQuestions, SCORES, levels} from "../util/skinTestQuestions"
+import {printMsg} from "../util/util";
 
 export default {
   name: "SkinTest",
@@ -386,10 +387,8 @@ export default {
           }
         }
       }
-      // console.log('onCommit')
-      // console.log(this.skinType)
       this.skinType = this.skinType.map(a=>`${a.alias}:${a.type}`).join('|')
-      // console.log(this.skinType)
+      printMsg(this.skinType)
 
       let data ={
         uid:this.uid,
@@ -414,9 +413,9 @@ export default {
         this.score[i] = 0
         for (let j = 0; j < this.answers[i].length; j++) {
           // if (this.answers[i][j]>=0){
-          //   console.log(`${i}-${j} next ${SCORES[this.answers[i][j]]}`)
+          //   printMsg(`${i}-${j} next ${SCORES[this.answers[i][j]]}`)
           // }else{
-          //   console.log(`${i}-${j} next empty`)
+          //   printMsg(`${i}-${j} next empty`)
           // }
           if (this.answers[i][j] >= 0) {
             this.score[i] += SCORES[this.answers[i][j]]
@@ -434,8 +433,6 @@ export default {
       }
 
       this.finishOverlay = true
-      // console.log(err)
-      // console.log(this.score)
     },
     prevQuestion() {
       // 当在同一个二级数组中时，切换二级index

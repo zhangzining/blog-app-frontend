@@ -15,6 +15,7 @@
             loading-text="正在加载~"
             no-data-text="没有数据"
             no-results-text="找不到哦"
+            :footer-props="{itemsPerPageAllText:'所有',itemsPerPageText:'每页条数'}"
         >
           <template v-slot:top>
             <v-toolbar flat color="secondary">
@@ -70,6 +71,7 @@
               loading-text="正在加载~"
               no-data-text="没有数据"
               no-results-text="找不到哦"
+              :footer-props="{itemsPerPageAllText:'所有',itemsPerPageText:'每页条数',showCurrentPage:true}"
           >
             <template v-slot:top>
               <v-toolbar flat>

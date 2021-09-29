@@ -2,6 +2,7 @@ import Axios from 'axios'
 import qs from 'qs'
 import store from '../store'
 import {baseUrl, timeOut} from "../myConfig";
+import {printMsg} from "./util";
 
 let ajax = Axios.create({
   baseURL: baseUrl,
@@ -14,9 +15,9 @@ ajax.interceptors.request.use(request => {
       if (!(request.data instanceof FormData)) {
         request.data = JSON.stringify(request.data)
         request.headers['Content-Type'] = 'application/json'
-        console.log('stringfied');
+        printMsg('stringfied');
       } else {
-        console.log("use original formdata")
+        printMsg("use original formdata")
       }
     }
     return request

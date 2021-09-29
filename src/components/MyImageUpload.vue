@@ -10,7 +10,16 @@
           </v-img>
         </v-card>
       </v-col>
-      <v-col cols="auto" class="pa-1"  v-if="imageShow.length<maxCount">
+      <v-col cols="auto" class="pa-1" v-for="(imgUrl,i) in existedImgs" :key="i+imageShow.length">
+        <v-card :height="picScale" :width="picScale" >
+          <v-img :height="picScale" :width="picScale" :src="imgUrl" @click="showImg(imgUrl)">
+            <v-icon color="red darken-2" @click.stop="removeExistedImage(i)">
+              mdi-close-circle-outline
+            </v-icon>
+          </v-img>
+        </v-card>
+      </v-col>
+      <v-col cols="auto" class="pa-1"  v-if="imageShow.length+initImgs.length<maxCount">
         <image-uploader
             :debug="1"
             :maxHeight="imageSize"
@@ -29,7 +38,7 @@
                 mdi-plus
               </v-icon>
               <div class="text-caption">
-                添加图片{{ imageShow.length }}/{{maxCount}}
+                添加图片{{ imageShow.length+initImgs.length }}/{{maxCount}}
               </div>
 
             </v-card>
@@ -50,21 +59,29 @@
 <script>
 import ImageUploader from "vue-image-upload-resize"
 import ShowBigImage from "./ShowBigImage";
+import {baseUrl,imgPrefixUrl} from "../myConfig";
+import {printMsg} from "../util/util";
 
 export default {
   name: "MyImageUpload",
   components:{ShowBigImage, ImageUploader},
   props:{
     imageSize:{
-      default:undefined,
+      default:500,
       type:Number
-    }
+    },
+    maxCount:{
+      default:5,
+      type:Number
+    },
+    initImgs:{
+      default:()=>[],
+      type:Array
+    },
   },
   data:()=>({
     picScale: 95,
-
     imageShow: [],
-    maxCount:5,
     showBigImg:false,
     imgSrc:'',
   }),
@@ -72,22 +89,61 @@ export default {
     imageShow:{
       handler(){this.onUpdate()},
       deep:true
+    },
+    initImgs:{
+      handler(){this.onUpdate()},
+      deep:true
     }
   },
   methods:{
     setImage: function (output) {
-      this.imageShow.push(output.dataUrl)
-      console.log(output)
+      printMsg(output)
+      if (output.info.orgHeight<output.info.newHeight){
+        let oHeight = output.info.orgHeight
+        let oWidth = output.info.orgWidth
+        printMsg(`压缩图片： orgheight:${oHeight} orgWidth:${oWidth}`)
+        //压缩回原大小
+        let canvas = document.createElement("canvas")
+        let context = canvas.getContext("2d")
+        let img = new Image()
+        img.onload= ()=>{
+          canvas.width = oWidth
+          canvas.height = oHeight
+          printMsg(`压缩中： orgheight:${oHeight} orgWidth:${oWidth}`)
+          context.clearRect(0,0,oWidth,oHeight)
+          context.drawImage(img,0,0,oWidth,oHeight)
+          output.dataUrl = canvas.toDataURL("image/jpeg",0.9)
+          output.info.newHeight = oHeight
+          output.info.newWidth = oWidth
+          printMsg(output)
+          this.imageShow.push(output.dataUrl)
+        }
+        img.src=output.dataUrl
+      }else{
+        printMsg(output)
+        this.imageShow.push(output.dataUrl)
+      }
     },
     removeImage: function (index) {
       this.imageShow.splice(index, 1)
+    },
+    removeExistedImage: function (index) {
+      this.initImgs.splice(index, 1)
     },
     showImg:function (img){
       this.showBigImg = true
       this.imgSrc = img
     },
     onUpdate:function (){
-      this.$emit('onUpdate',this.imageShow)
+      this.$emit('onUpdate',{
+        new:this.imageShow,
+        old:this.initImgs
+      })
+    },
+  },
+  computed:{
+    existedImgs:function (){
+      return this.initImgs.map(a=>baseUrl+imgPrefixUrl+a)
     }
   }
 }
