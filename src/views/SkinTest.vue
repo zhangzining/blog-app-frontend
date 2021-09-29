@@ -394,7 +394,8 @@ export default {
         uid:this.uid,
         gender:this.gender,
         birthday:this.birthday,
-        skinType:this.skinType
+        skinType:this.skinType,
+        privilege:'',
       }
       this.$http.post('user/changeInfo',data).then(res=>{
         this.$emit('toast','提交成功')
@@ -489,6 +490,7 @@ export default {
     this.birthday = this.$store.state.birthday
     this.gender = this.$store.state.gender
     this.uid = this.$store.state.uid
+    this.privilege = this.$store.state.privilege
     this.currentQuestionsIndex = 0;
     this.currentQuestions = allQuestions[this.currentQuestionsIndex].questions;
     this.currentQuestionsName = allQuestions[this.currentQuestionsIndex].type

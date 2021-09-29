@@ -165,6 +165,7 @@ export default {
           printMsg(res.msg)
         })
       } else {
+        this.form.pictures = this.oldPics.join(',')
         this.doCommit()
       }
     },

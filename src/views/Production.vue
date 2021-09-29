@@ -13,7 +13,7 @@
             </v-btn>
           </v-col>
           <v-col cols="8" class="text-center text-truncate mt-3">
-            {{ title }}
+            {{ form.title }}
           </v-col>
           <v-col cols="2" class="text-right pr-0">
           </v-col>
@@ -25,15 +25,15 @@
       <!--       主图-->
       <v-row no-gutters>
         <v-col cols="5">
-          <v-img src="@/assets/avatar.svg"></v-img>
+          <v-img v-if="form.pictures[0]" :src="baseUrl+imgPrefixUrl+form.pictures[0]"></v-img>
         </v-col>
         <v-col cols="7">
           <v-card elevation="0">
             <v-card-title class="pt-0">
-              海飞丝海飞丝海飞丝海飞丝海飞
+              {{ form.title }}
             </v-card-title>
             <v-card-subtitle class="py-0">
-              ISIHAIFEISIH
+              {{ form.brandName }}
             </v-card-subtitle>
             <v-card-subtitle class="py-0">
               <v-rating
@@ -65,49 +65,50 @@
               <tbody>
               <tr>
                 <td style="min-width: 100px">品牌</td>
-                <td>{{ brand }}</td>
+                <td>{{ form.brand }} {{form.brandName}}</td>
               </tr>
               <tr>
                 <td>品类</td>
-                <td>{{ type }}</td>
+                <td>{{ form.type }}</td>
               </tr>
               <tr>
                 <td>规格</td>
-                <td>{{ size }}</td>
+                <td>{{ form.size }}</td>
               </tr>
               <tr>
                 <td>参考价格</td>
-                <td>{{ price }}</td>
+                <td>{{ form.price }}</td>
               </tr>
               <tr>
                 <td>主要功能</td>
-                <td>{{ usage }}</td>
+                <td>{{ form.usage }}</td>
               </tr>
               <tr>
                 <td>适合肤质</td>
-                <td>{{ forSkin }}</td>
+                <td>{{ form.forSkin }}</td>
               </tr>
               </tbody>
             </template>
           </v-simple-table>
         </v-col>
-        <v-col cols="4" class="pa-1" v-for="i in 10" @click="showImage('https://picsum.photos/id/11/500/300',true)" :key="i">
-          <v-img src="@/assets/logo-128.jpg"></v-img>
+        <v-col cols="4" class="pa-1" v-for="(name,i) in form.pictures" @click="showImage(name,false)" :key="i">
+          <v-img v-if="name" :src="baseUrl+imgPrefixUrl+name"></v-img>
         </v-col>
       </v-row>
 
-      <v-divider class="my-2"></v-divider>
+      <v-divider class="my-2" v-if="cps.length>0"></v-divider>
       <!--      完美搭配-->
-      <v-row>
+      <v-row v-if="cps.length>0">
         <v-col cols="12" class="pb-0">
           <div class="text-subtitle-1">完美搭配<span class="text-caption ml-1 pb-1" style="color: #FCB8C0">最佳CP</span></div>
         </v-col>
         <v-col cols="12" class="pt-0" style="white-space: nowrap;overflow-x: auto;overflow-scrolling: touch">
           <v-card elevation="0" width="100px" style="background-color: rgba(238,238,238,0.71);"
-                  class="pa-1 my-1 mr-2 d-inline-block" v-for="i in 10" :key="i">
-            <v-img src="@/assets/avatar.svg"></v-img>
+                  class="pa-1 my-1 mr-2 d-inline-block" v-for="(item,i) in cps" :key="i" @click="$router.push('/production/'+item.pid)" >
+            <v-img v-if="item.pictures[0]" :src="baseUrl+imgPrefixUrl+item.pictures[0]"></v-img>
             <v-card-subtitle class="pa-0 pt-1 text-center overflow-hidden" style="max-height: 2.6rem">
-              海飞丝少f阿斯顿发生阿斯顿发额时诵诗书
+              {{item.title}} <br>
+              {{item.brandName}}
             </v-card-subtitle>
           </v-card>
         </v-col>
@@ -264,7 +265,7 @@
 import MyImageUpload from "../components/MyImageUpload";
 import LoadMore from "../components/LoadMore";
 import ShowBigImage from "../components/ShowBigImage";
-import {myNumberFormat} from "../util/util";
+import {myNumberFormat, simpleCopy,printMsg} from "../util/util";
 import {baseUrl, imgPrefixUrl} from "../myConfig";
 
 export default {
@@ -272,13 +273,8 @@ export default {
   name: "Production",
   components:{MyImageUpload,LoadMore,ShowBigImage},
   data: () => ({
-    title: '海飞丝',
-    brand: "海飞丝",
-    type: "面膜",
-    size: "100ml/瓶",
-    price: "￥100",
-    usage: "洗头发洗头发洗头发洗头发洗头发洗头发洗头发洗头发",
-    forSkin: '干性',
+    baseUrl:baseUrl,
+    imgPrefixUrl:imgPrefixUrl,
     like: true,
     subscribed: true,
     collected: false,
@@ -287,7 +283,21 @@ export default {
     imgSrc:'',
     newComment:false,
     loadingProductions:false,
-
+    form: {
+      pid:'',
+      title: '',
+      brand: '',
+      brandName:'',
+      type: '',
+      size: '',
+      price: '',
+      usage: '',
+      forSkin: [],
+      pictures: [],
+    },
+    skinTypes:[],
+    cps:[],
+    searchSkinType:'',
   }),
   methods: {
     addComment(){
@@ -311,10 +321,67 @@ export default {
       }
       this.imgSrc = src;
       this.imgOverlay=true;
-    }
-
+    },
+    getCPS(){
+      let data = {fitSkins: this.searchSkinType}
+      this.$http.post('production/listProduction', data).then(res => {
+        this.cps = res.data.map(a=>{
+          a.pictures = a.pictureList
+          return a
+        }).filter(a=>a.pid!==this.form.pid)
+        printMsg(this.cps)
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
+    },
+    getProductions() {
+      let data = {pid:this.form.pid}
+      this.$http.post('production/listProduction', data).then(res => {
+        res.data = res.data[0]
+        if (res.data.pictures){
+          res.data.pictures = res.data.pictureList
+        }
+        if (res.data.forSkin){
+          res.data.forSkin = res.data.forSkin.split(",")
+        }
+        this.searchSkinType = res.data.forSkin
+        printMsg(this.skinTypes.filter(a=>res.data.forSkin.indexOf(a.value)!==-1))
+        res.data.forSkin = this.skinTypes.filter(a=>res.data.forSkin.indexOf(a.value)!==-1)
+        res.data.forSkin = res.data.forSkin.map(a=>a.valueName).join(' ')
+        printMsg(res.data.forSkin)
+        simpleCopy(res.data,this.form)
+        this.getCPS()
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
+    },
+    getKeyValues(key, store) {
+      let data = {
+        key: key
+      }
+      this.$http.post('constant/listConstant', data).then(res => {
+        this[store] = res.data[0].values
+      }).catch(res => {
+        this[store] = []
+      })
+    },
   },
   mounted() {
+    this.getKeyValues('skinType', 'skinTypes')
+  },
+  beforeMount() {
+    this.form.pid = this.$route.params.pid
+    this.getProductions()
+  },
+  //监控pid变化手动更新页面内容
+  watch:{
+    '$route':{
+      handler(){
+        this.form.pid = this.$route.params.pid
+        this.getProductions()
+      },
+      deep:true
+    }
   }
 }
 </script>

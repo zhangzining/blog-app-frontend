@@ -1,6 +1,7 @@
 <template>
   <v-overlay :value="show">
     <v-img
+        v-if="show"
         :src="src"
         min-width="350px"
         min-height="350px"

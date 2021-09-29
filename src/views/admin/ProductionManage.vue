@@ -20,6 +20,7 @@
           <template v-slot:top>
             <v-toolbar flat color="secondary">
               <template v-slot:extension>
+<!--                搜索条件表单-->
                 <v-row class="mt-1">
                   <v-col cols="3">
                     <v-select height="20"
@@ -116,6 +117,7 @@
         </v-data-table>
       </v-col>
     </v-row>
+<!--    展示大图-->
     <show-big-image
         :show="showBigImg"
         :src="imgSrc"
