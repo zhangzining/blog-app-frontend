@@ -38,3 +38,6 @@ html,body{
 .border-1px-grey{
     border-bottom: #E0E0E0 solid 1px;
 }
+.ql-editor{
+    height: 350px;
+}

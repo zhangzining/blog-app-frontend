@@ -20,7 +20,7 @@
             </div>
           </v-col>
           <v-col cols="3" class="text-right pr-0">
-            <v-btn icon class="mr-n3">
+            <v-btn icon class="mr-n3" @click="commit">
               <v-icon color="lighten-1" size="30">mdi-check</v-icon>
             </v-btn>
           </v-col>
@@ -32,7 +32,10 @@
       <v-row>
         <v-col class="py-0">
           <v-text-field
+              ref="title"
+              :rules="[rules.required,rules.maxLength(30)]"
               label="标题"
+              v-model="form.title"
               hint="不超过30字"
           ></v-text-field>
         </v-col>
@@ -40,10 +43,14 @@
       <v-row>
         <v-col class="py-0">
           <v-combobox
-              v-model="selected"
+              ref="production"
+              :rules="[rules.required]"
               clearable
               :items="items"
               label="选择产品"
+              item-text="title"
+              item-value="pid"
+              v-model="selected"
           >
           </v-combobox>
         </v-col>
@@ -55,7 +62,9 @@
           :options="editorOption"
           class="editor"
           ref="myQuillEditor"
+          @change="onChange"
       />
+      <div class="v-counter theme--light text-right mt-2 " :class="contentCounter>300?'red--text':''">{{contentCounter}} / 300</div>
     </v-container>
 
 
@@ -66,7 +75,7 @@
 import {baseUrl, imgPrefixUrl} from "../myConfig";
 import {Quill} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
-import {printMsg} from "../util/util";
+import {printMsg,rules,utf8_to_b64} from "../util/util";
 
 Quill.register("modules/ImageExtend", ImageExtend);
 
@@ -75,8 +84,16 @@ export default {
   data:()=>({
     chips: [],
     selected:'',
-    items:['海飞丝','康王'],
+    items:[],
+    rules:rules,
     content: '',
+    form:{
+      title:'',
+      content:'',
+      pid:'',
+      type:'review',
+      publisher:''
+    },
     // 富文本框参数设置
     editorOption: {
       modules: {
@@ -87,11 +104,11 @@ export default {
           action: baseUrl + "file/saveImageFD",
           accept: "image/jpg, image/png, image/gif, image/jpeg",
           response: (res) => {
-            printMsg(res)
+            // printMsg(res)
             return baseUrl + imgPrefixUrl + res;
           },
           headers: (xhr) => {
-            xhr.setRequestHeader("Authorization", window.localStorage.getItem("token"));
+            xhr.setRequestHeader("Authorization",window.localStorage.getItem('token'));
           },
           sizeError: () => {
             alert("图片大小超过 5 M");
@@ -117,9 +134,72 @@ export default {
 
         },
       }
-    }
+    },
+    contentCounter:0,
   }),
   methods:{
+    processContent(){
+      // 处理content中的图片和链接的url
+      this.form.content = this.content.replace('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+    },
+    getProductions() {
+      let data = {
+      }
+      this.$http.post('production/listProduction', data).then(res => {
+        this.items = res.data?res.data:[]
+        this.total = res.total
+        this.loading = false
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+        this.loading = false
+      })
+    },
+    commit(){
+      this.processContent()
+      printMsg(this.form.content)
+
+      //校验表单
+      if (!this.$refs['title'].validate(true) || !this.$refs['production'].validate(true)){
+        return;
+      }
+      if (this.contentCounter>300){
+        this.$emit('toast','文章内容太长啦')
+        return
+      }else if (this.contentCounter===0){
+        this.$emit('toast','文章内容不能为空')
+        return
+      }
+
+      //取出pid
+      if (this.selected){
+        this.form.pid = this.selected.pid
+      }else{
+        this.$emit('toast','请选择关联的商品')
+        return
+      }
+      // 对内容进行base64编码
+      if (this.form.content){
+        this.form.content = utf8_to_b64(this.form.content)
+      }
+
+      let data = this.form
+
+      this.$http.post('article/addArticle', data).then(res => {
+        this.$emit('toast','保存成功')
+        this.$router.back()
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
+    },
+    onChange(val){
+      this.contentCounter = val.quill.getLength()-1
+    }
+  },
+  beforeMount() {
+    this.getProductions()
+    this.form.publisher =this.$store.state.uid
   }
 
 }
@@ -129,4 +209,5 @@ export default {
 .editor{
   min-height: 300px;
 }
+
 </style>

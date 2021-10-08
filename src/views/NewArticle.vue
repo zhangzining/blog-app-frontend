@@ -20,7 +20,7 @@
             </div>
           </v-col>
           <v-col cols="3" class="text-right pr-0">
-            <v-btn icon class="mr-n3">
+            <v-btn icon class="mr-n3" @click="commit">
               <v-icon color="lighten-1" size="30">mdi-check</v-icon>
             </v-btn>
           </v-col>
@@ -31,7 +31,10 @@
       <v-row>
         <v-col class="py-0">
           <v-text-field
+              ref="title"
+              :rules="[rules.required,rules.maxLength(30)]"
               label="标题"
+              v-model="form.title"
               hint="不超过30字"
           ></v-text-field>
         </v-col>
@@ -39,7 +42,9 @@
       <v-row>
         <v-col class="py-0">
           <v-combobox
+              ref="tags"
               v-model="chips"
+              :rules="[rules.required,rules.maxLength(5)]"
               chips
               clearable
               label="添加标签"
@@ -70,9 +75,8 @@
           ref="myQuillEditor"
           @change="onChange"
       />
-      <div class="v-counter theme--light text-right mt-2">{{contentCounter}} / 300</div>
+      <div class="v-counter theme--light text-right mt-2 " :class="contentCounter>300?'red--text':''">{{contentCounter}} / 300</div>
     </v-container>
-
 
   </v-main>
 
@@ -82,7 +86,7 @@
 import {baseUrl, imgPrefixUrl} from "../myConfig";
 import {Quill} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
-import {printMsg} from "../util/util";
+import {printMsg, rules,utf8_to_b64} from "../util/util";
 
 Quill.register("modules/ImageExtend", ImageExtend);
 
@@ -90,10 +94,17 @@ export default {
   name: "newArticle",
   data: () => ({
     chips: [],
-
+    rules:rules,
     contentCounter:0,
     imgBaseUrl: '',
     content: '',
+    form:{
+      title:'',
+      content:'',
+      type:'article',
+      publisher:'',
+      tags:'',
+    },
     // 富文本框参数设置
     editorOption: {
       modules: {
@@ -137,21 +148,63 @@ export default {
     }
   }),
   methods: {
+    processContent(){
+      // 处理content中的图片和链接的url
+      this.form.content = this.content.replace('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+    },
     remove(item) {
       this.chips.splice(this.chips.indexOf(item), 1)
       this.chips = [...this.chips]
     },
     onChange(val){
       this.contentCounter = val.quill.getLength()-1
-    }
+    },
+    commit(){
+      this.processContent()
+      printMsg(this.form.content)
+
+      //校验表单
+      if (!this.$refs['title'].validate(true) || !this.$refs['tags'].validate(true)){
+        return;
+      }
+      if (this.contentCounter>300){
+        this.$emit('toast','文章内容太长啦')
+        return
+      }else if (this.contentCounter===0){
+        this.$emit('toast','文章内容不能为空')
+        return
+      }
+
+      //组装tags
+      if (this.chips.length>0){
+        this.form.tags = ','+this.chips.join(',')+','
+      }else{
+        this.$emit('toast','请选择关联的商品')
+        return
+      }
+      // 对内容进行base64编码
+      if (this.form.content){
+        this.form.content = utf8_to_b64(this.form.content)
+      }
+
+      let data = this.form
+
+      this.$http.post('article/addArticle', data).then(res => {
+        this.$emit('toast','保存成功')
+        this.$router.back()
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
+    },
   },
-  computed:{
+  beforeMount() {
+    this.form.publisher =this.$store.state.uid
   }
 
 }
 </script>
 
 <style scoped>
-.editor {
-}
 </style>
