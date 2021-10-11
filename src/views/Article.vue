@@ -1,5 +1,37 @@
 <template>
-  <v-main class="full-height">
+  <v-main v-if="loading">
+    <v-app-bar
+        flat
+        align="center"
+        height="60px"
+    >
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="2" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="8" class="text-center text-truncate mt-3">
+            正在加载...
+          </v-col>
+          <v-col cols="2" class="text-right pr-0">
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-app-bar>
+    <v-container>
+      <v-row>
+        <v-col cols="12">
+          <v-skeleton-loader
+              elevation="2"
+              type="card-avatar, article"
+          ></v-skeleton-loader>
+        </v-col>
+      </v-row>
+    </v-container>
+  </v-main>
+  <v-main class="full-height" v-else>
     <v-app-bar
         flat
         align="center"
@@ -13,7 +45,8 @@
             </v-btn>
           </v-col>
           <v-col cols="8">
-            <div class="mt-3">
+            <div class="mt-3 text-truncate text-center">
+              {{form.title}}
             </div>
           </v-col>
           <v-col cols="2" class="text-right pr-0 pt-5">
@@ -43,21 +76,21 @@
 <!--      标题-->
       <v-row>
         <v-col cols="12" class="text-h6">
-          {{title}}
+          {{form.title}}
         </v-col>
       </v-row>
       <v-divider class="my-2"></v-divider>
 <!--      头像-->
       <v-row>
         <v-col cols="2" class="text-center">
-          <v-avatar @click="showImage('https://picsum.photos/id/11/500/300',true)">
-            <v-img src="@/assets/avatar.svg"></v-img>
+          <v-avatar @click="showImage(getAvatarPath,true)">
+            <v-img :src="getAvatarPath" v-if="getAvatarPath"></v-img>
           </v-avatar>
         </v-col>
         <v-col cols="10">
           <v-row class="pt-2">
             <v-col cols="8" class="pb-0 pt-1">
-              <span class="text-subtitle-1">用户名</span>
+              <span class="text-subtitle-1">{{form.nickname}}</span>
             </v-col>
             <!--            关注按钮-->
             <v-col cols="4" class="pb-0 pt-1 text-right">
@@ -78,21 +111,21 @@
                   </v-btn>
             </v-col>
             <v-col cols="12" class="text-caption py-0">
-              热爱105度的你
+              {{form.description}}
             </v-col>
           </v-row>
         </v-col>
       </v-row>
 <!--      内容-->
       <v-row>
-        <v-col v-html="content" style="text-align: justify">
+        <v-col v-html="form.content" style="text-align: justify">
 
         </v-col>
       </v-row>
 <!--      底部信息-->
       <v-row class="mt-5">
         <v-col cols="6" class="py-0 text-caption">
-          2021-01-23
+          {{form.createTime}}
         </v-col>
         <v-col cols="6" class="py-0 text-caption text-right">
           <v-icon @click="showComments = !showComments">mdi-forum-outline</v-icon>
@@ -210,7 +243,7 @@
           </v-row>
         </v-col>
       </v-row>
-      <load-more :loading="loadingProductions" @onLoadMore="loadMoreProduction"></load-more>
+      <load-more :loading="loadingComments" @onLoadMore="loadMoreComment"></load-more>
     </v-container>
 
 
@@ -243,19 +276,34 @@ import MyImageUpload from "../components/MyImageUpload";
 import LoadMore from "../components/LoadMore";
 import ShowBigImage from "../components/ShowBigImage";
 import {baseUrl,imgPrefixUrl} from "../myConfig";
+import {printMsg,b64_to_utf8} from "../util/util";
 
 export default {
   name: "Article",
   components:{MyImageUpload,LoadMore,ShowBigImage},
   data:()=>({
-    title:"这是一篇文章",
+    form:{
+      aid:'',
+      title:"这是一篇文章",
+      subscribed:true,
+      liked:true,
+      userSubscribed:true,
+      content:'',
+      showComments:true,
+    },
+    loading:true,
+    article:{
+      aid:'',
+    },
+
     subscribed:true,
     liked:true,
     userSubscribed:true,
-    content:'<p>你好你好你好鸟发色发而非fear过生日个设若干收人托管人法合理奋乃静染发膏按哪里人防烈火缝纫机那你拉时间段内莱卡金额和皮肤和人类记录那个浪费埃尔文</p>',
+
     showComments:true,
     showAddComment:true,
-    loadingProductions:false,
+
+    loadingComments:false,
     imgOverlay:false,
     imgSrc:'',
   }),
@@ -266,10 +314,10 @@ export default {
       add.scrollIntoView()
 
     },
-    loadMoreProduction(){
-      this.loadingProductions = true;
+    loadMoreComment(){
+      this.loadingComments = true;
       setTimeout( ()=>{
-        this.loadingProductions = false
+        this.loadingComments = false
       },3000)
     },
     showImage(src,raw=false){
@@ -278,10 +326,49 @@ export default {
       }
       this.imgSrc = src;
       this.imgOverlay=true;
-    }
+    },
+    getArticles(){
+      let data = {aid:this.form.aid}
+      this.$http.post('article/listArticle', data).then(res => {
+        printMsg(res.data)
+        this.form = res.data[0]
+        this.form = Object.assign(res.data[0],res.data[0].publisherUser)
+        this.form.content = b64_to_utf8(this.form.content)
+        this.processContent()
+        this.loading = false
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
+    },
+
+    processContent(){
+      // 处理content中的图片和链接的url
+      this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+    },
 
   },
-  mounted() {
+  //监控pid变化手动更新页面内容
+  watch:{
+    '$route':{
+      handler(){
+        this.form.aid = this.$route.params.aid
+        this.getArticles()
+      },
+      deep:true
+    }
+  },
+  computed:{
+    getAvatarPath(){
+      if (this.form.avatar){
+        return baseUrl+imgPrefixUrl+this.form.avatar
+      }else{
+        return this.$store.getters.getAvatar
+      }
+    }
+  },
+  beforeMount() {
+    this.form.aid = this.$route.params.aid
+    this.getArticles()
   }
 }
 </script>

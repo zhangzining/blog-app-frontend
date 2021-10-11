@@ -1,5 +1,37 @@
 <template>
-  <v-main class="full-height">
+  <v-main v-if="loading">
+    <v-app-bar
+        flat
+        align="center"
+        height="60px"
+    >
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="2" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3" >
+              <v-icon color="lighten-1" >mdi-arrow-left</v-icon>
+            </v-btn>
+          </v-col>
+          <v-col cols="8" class="text-center text-truncate mt-3">
+            正在加载...
+          </v-col>
+          <v-col cols="2" class="text-right pr-0">
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-app-bar>
+    <v-container>
+      <v-row>
+        <v-col cols="12">
+          <v-skeleton-loader
+              elevation="2"
+              type="card-avatar, article, divider,article,actions"
+          ></v-skeleton-loader>
+        </v-col>
+      </v-row>
+    </v-container>
+  </v-main>
+  <v-main v-else class="full-height">
     <v-app-bar
         flat
         align="center"
@@ -55,7 +87,7 @@
       <!--      详细信息-->
       <v-row no-gutters>
         <v-col cols="12">
-          <v-simple-table>
+          <v-simple-table >
             <template v-slot:default>
               <thead>
               <tr>
@@ -77,7 +109,7 @@
               </tr>
               <tr>
                 <td>参考价格</td>
-                <td>{{ form.price }}</td>
+                <td>￥{{ form.price }}</td>
               </tr>
               <tr>
                 <td>主要功能</td>
@@ -298,6 +330,7 @@ export default {
     skinTypes:[],
     cps:[],
     searchSkinType:'',
+    loading:true,
   }),
   methods: {
     addComment(){
@@ -350,6 +383,7 @@ export default {
         res.data.forSkin = res.data.forSkin.map(a=>a.valueName).join(' ')
         printMsg(res.data.forSkin)
         simpleCopy(res.data,this.form)
+        this.loading=false
         this.getCPS()
       }).catch(res => {
         this.$emit("toast",res.msg)
@@ -378,6 +412,7 @@ export default {
     '$route':{
       handler(){
         this.form.pid = this.$route.params.pid
+        this.loading=true
         this.getProductions()
       },
       deep:true
