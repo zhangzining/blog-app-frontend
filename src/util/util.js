@@ -68,6 +68,19 @@ export function myNumberFormat(i){
   }
 }
 
+export function myDateFormat(i){
+  let str = i.split(' ')
+  let now = new Date();
+  let ii = new Date(i);
+  if (now.getDate() === ii.getDate()){
+    return '今天 '+str[1]
+  }else if (now.getDate() === ii.getDate()-1){
+    return '昨天 '+str[1]
+  }else{
+    return i
+  }
+}
+
 export const rules = {
   required: value => !!value || '不能为空哦',
   phone: val => {

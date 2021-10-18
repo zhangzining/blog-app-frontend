@@ -140,6 +140,10 @@ export default {
         old:this.initImgs
       })
     },
+    clear:function (){
+      this.imageShow = []
+
+    }
   },
   computed:{
     existedImgs:function (){
