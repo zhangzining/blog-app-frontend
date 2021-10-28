@@ -35,6 +35,8 @@ ajax.interceptors.response.use(response => {
   }, error => {
     if (error.message.includes('timeout')) {
       return Promise.reject({msg: '请求超时，请稍后重试'})
+    }else if (error.message.includes('refused')) {
+      return Promise.reject({msg: '网络不佳，请稍后重试'})
     }
     return Promise.reject(error.response.data)
   }

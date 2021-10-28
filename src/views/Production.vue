@@ -163,13 +163,13 @@
       <v-row no-gutters>
         <v-col cols="6" class="text-center">
           <v-row align="center" no-gutters class="full-height">
-            <v-col cols="12" v-if="collected" @click="collected=false">
+            <v-col cols="12" v-if="favourite" @click="cancelFavourite">
               <v-icon size="28" color="primary">mdi-star</v-icon>
-              <span class="grey--text text-subtitle-1">已收藏 {{ myNumberFormat(123123) }}</span>
+              <span class="grey--text text-subtitle-1">已收藏 {{ myNumberFormat(this.favouriteCount) }}</span>
             </v-col>
-            <v-col cols="12" v-else @click="collected=true">
+            <v-col cols="12" v-else @click="doFavourite">
               <v-icon size="28">mdi-star-outline</v-icon>
-              <span class="grey--text text-subtitle-1">点击收藏 {{ myNumberFormat(545369456) }}</span>
+              <span class="grey--text text-subtitle-1">点击收藏 {{ myNumberFormat(this.favouriteCount) }}</span>
             </v-col>
           </v-row>
 
@@ -235,6 +235,9 @@ export default {
     showComments: true,
     showAddComment: false,
 
+    favourite:false,
+    favouriteCount:0,
+
   }),
   methods: {
     addComment(){
@@ -266,7 +269,10 @@ export default {
       })
     },
     getProductions() {
-      let data = {pid:this.form.pid}
+      let data = {
+        pid:this.form.pid,
+        currentUid:this.$store.state.uid
+      }
       this.$http.post('production/listProduction', data).then(res => {
         res.data = res.data[0]
         if (res.data.pictures){
@@ -281,6 +287,8 @@ export default {
         res.data.forSkin = res.data.forSkin.map(a=>a.valueName).join(' ')
         printMsg(res.data.forSkin)
         simpleCopy(res.data,this.form)
+        this.favourite = res.data.favourite
+        this.favouriteCount = res.data.favouriteCount
         this.loading=false
         this.getCPS()
       }).catch(res => {
@@ -295,6 +303,34 @@ export default {
         this[store] = res.data[0].values
       }).catch(res => {
         this[store] = []
+      })
+    },
+    doFavourite(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.pid,
+        type:'production'
+      }
+      this.$http.post('favourite/doFavourite', data).then(res => {
+        this.favourite = true
+        this.favouriteCount+=1
+        this.$emit('toast','收藏成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelFavourite(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.pid,
+        type:'production'
+      }
+      this.$http.post('favourite/cancelFavourite', data).then(res => {
+        this.favourite = false
+        this.favouriteCount-=1
+        this.$emit('toast','取消收藏成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
       })
     },
   },

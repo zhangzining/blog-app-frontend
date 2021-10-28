@@ -77,7 +77,7 @@
                 <v-list-item dense>
                   <v-list-item-title>举报</v-list-item-title>
                 </v-list-item>
-                <v-list-item dense>
+                <v-list-item v-if="item.uid===$store.state.uid" dense @click.stop="deleteComment(item)">
                   <v-list-item-title>删除</v-list-item-title>
                 </v-list-item>
               </v-list>
@@ -106,12 +106,9 @@
             {{ item.createTime }}
           </v-col>
           <v-col cols="6" class="py-0 text-caption text-right">
-            <v-icon color="primary" v-if="subscribed">mdi-thumb-up</v-icon>
-            <v-icon v-else>mdi-thumb-up-outline</v-icon>
-            10
-            <v-icon class="ml-3" color="primary" v-if="subscribed">mdi-heart</v-icon>
-            <v-icon class="ml-3" v-else>mdi-heart-outline</v-icon>
-            10
+            <v-icon color="primary" v-if="item.approved" @click="cancelApprove(item)">mdi-thumb-up</v-icon>
+            <v-icon v-else @click="doApprove(item)">mdi-thumb-up-outline</v-icon>
+            {{ item.approveCount }}
           </v-col>
         </v-row>
       </v-col>
@@ -119,6 +116,7 @@
     <load-more :loading="loadingComments" v-if="loadingMore" @onLoadMore="loadMoreComment"></load-more>
     <v-card-subtitle class="text-center pt-0" v-if="comments.length===0">来写一条评论吧~</v-card-subtitle>
     <loading :msg="committingMsg" v-if="committing"></loading>
+    <show-big-image :src="bigImgSrc" :show="showBigImg" @dismiss="showBigImg = false"></show-big-image>
   </v-container>
 </template>
 
@@ -174,6 +172,8 @@ export default {
     row: 10,
 
     comments: [],
+    bigImgSrc:'',
+    showBigImg:false
 
   }),
   methods: {
@@ -192,13 +192,15 @@ export default {
         let data = {base64Files: this.newCommentForm.pics}
         this.$http.post('file/saveImages', data).then(res => {
           printMsg(res)
-          this.newCommentForm.pics = res.data.map(a => a.fileName).join(',')
+          if (this.newCommentForm.pics) this.newCommentForm.pics = res.data.map(a => a.fileName).join(',')
           this.saveComment()
         }).catch(res => {
           this.committing = false
           this.$emit('toast', res.msg)
         })
       } else {
+        // 解决无图片上传时 为 [] 的问题
+        this.newCommentForm.pics=''
         this.saveComment()
       }
 
@@ -217,6 +219,7 @@ export default {
         this.newCommentForm.score = 5
         this.newCommentContentRaw = ''
         this.$refs['uploader'].clear()
+        this.loadComments()
       }).catch(res => {
         this.committing = false
         this.$emit('toast', res.msg)
@@ -230,6 +233,7 @@ export default {
     },
     loadComments() {
       let data = {
+        currentUid:this.$store.state.uid,
         type: this.commentType,
         aid: this.id,
         page: 1,
@@ -252,6 +256,7 @@ export default {
           if (res.total === this.comments.length) {
             this.loadingMore = false
           }
+          this.$emit('updateCommentsCount',res.total)
         }
         this.loadingMore = false
         this.loadingComments = false
@@ -265,6 +270,42 @@ export default {
       } else {
         return ''
       }
+    },
+    doApprove(comment){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:comment.cid,
+        type:'comment'
+      }
+      this.$http.post('approve/doApprove', data).then(res => {
+        comment.approved = true
+        comment.approveCount+=1
+        this.$emit('toast','点赞成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelApprove(comment){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:comment.cid,
+        type:'comment'
+      }
+      this.$http.post('approve/cancelApprove', data).then(res => {
+        comment.approved = false
+        comment.approveCount-=1
+        this.$emit('toast','取消点赞成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    deleteComment(comment){
+      let data = {cid:comment.cid}
+      this.$http.post('comment/deleteComment', data).then(res => {
+        this.loadComments()
+      }).catch(res => {
+        this.$emit('toast', res.msg)
+      })
     }
   },
   computed: {},

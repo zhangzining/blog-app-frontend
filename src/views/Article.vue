@@ -129,14 +129,15 @@
           {{ form.createTime }}
         </v-col>
         <v-col cols="6" class="py-0 text-caption text-right">
-          <v-icon @click="showComments = !showComments">mdi-forum-outline</v-icon>
-          10
-          <v-icon class="ml-3" color="primary" v-if="liked" @click="liked=false">mdi-thumb-up</v-icon>
-          <v-icon class="ml-3" v-else @click="liked=true">mdi-thumb-up-outline</v-icon>
-          10
-          <v-icon class="ml-3" color="primary" v-if="subscribed" @click="subscribed=false">mdi-heart</v-icon>
-          <v-icon class="ml-3" v-else @click="subscribed=true">mdi-heart-outline</v-icon>
-          10
+          <v-icon @click="showComments = !showComments" v-if="showComments" color="primary">mdi-forum</v-icon>
+          <v-icon @click="showComments = !showComments" v-else>mdi-forum-outline</v-icon>
+          {{commentCount}}
+          <v-icon class="ml-3" color="primary" v-if="approved" @click="cancelApprove">mdi-thumb-up</v-icon>
+          <v-icon class="ml-3" v-else @click="doApprove">mdi-thumb-up-outline</v-icon>
+          {{approveCount}}
+          <v-icon class="ml-3" color="primary" v-if="favourite" @click="cancelFavourite" size="25">mdi-star</v-icon>
+          <v-icon class="ml-3" v-else @click="doFavourite" size="25">mdi-star-outline</v-icon>
+          {{favouriteCount}}
         </v-col>
       </v-row>
       <v-divider class="mt-5" id="comments"></v-divider>
@@ -148,6 +149,8 @@
         @closeAddComment="showAddComment=false"
         :comment-type="'article'"
         :id="$route.params.aid"
+        @updateCommentsCount="onUpdateCommentsCount"
+        @toast="$emit('toast',$event)"
     ></comments>
 
     <!--    添加评论按钮-->
@@ -170,10 +173,6 @@
     </v-bottom-navigation>
 
     <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
-
-
-
-
   </v-main>
 </template>
 
@@ -190,22 +189,25 @@ export default {
     form: {
       aid: '',
       title: "这是一篇文章",
-      subscribed: true,
-      liked: true,
-      userSubscribed: true,
+
       content: '',
       showComments: true,
     },
+
+    commentCount:0,
+    approveCount:0,
+    favouriteCount:0,
 
     article: {
       aid: '',
     },
 
     userSubscribed: true,
-    liked: true,
+    approved: false,
+    favourite: false,
     subscribed: true,
 
-    showComments: false,
+    showComments: true,
     showAddComment: false,
 
     loading: true,
@@ -222,9 +224,13 @@ export default {
       this.imgOverlay = true;
     },
     getArticles() {
-      let data = {aid: this.form.aid}
+      let data = {aid: this.form.aid,currentUid:this.$store.state.uid}
       this.$http.post('article/listArticle', data).then(res => {
         printMsg(res.data)
+        this.approved = !!res.data[0].approved
+        this.favourite = !!res.data[0].favourite
+        this.approveCount = res.data[0].approveCount
+        this.favouriteCount = res.data[0].favouriteCount
         this.form = res.data[0]
         this.form = Object.assign(res.data[0], res.data[0].publisherUser)
         this.form.content = b64_to_utf8(this.form.content)
@@ -244,6 +250,65 @@ export default {
       let add = document.getElementById("comments")
       add.scrollIntoView()
     },
+    doApprove(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.aid,
+        type:'article'
+      }
+      this.$http.post('approve/doApprove', data).then(res => {
+        this.approved = true
+        this.approveCount+=1
+        this.$emit('toast','点赞成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelApprove(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.aid,
+        type:'article'
+      }
+      this.$http.post('approve/cancelApprove', data).then(res => {
+        this.approved = false
+        this.approveCount-=1
+        this.$emit('toast','取消点赞成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    doFavourite(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.aid,
+        type:'article'
+      }
+      this.$http.post('favourite/doFavourite', data).then(res => {
+        this.favourite = true
+        this.favouriteCount+=1
+        this.$emit('toast','收藏成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelFavourite(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toAid:this.form.aid,
+        type:'article'
+      }
+      this.$http.post('favourite/cancelFavourite', data).then(res => {
+        this.favourite = false
+        this.favouriteCount-=1
+        this.$emit('toast','取消收藏成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    onUpdateCommentsCount(count){
+      this.commentCount = count
+    }
   },
   //监控pid变化手动更新页面内容
   watch: {
