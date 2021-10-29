@@ -46,7 +46,7 @@
           </v-col>
           <v-col cols="8">
             <div class="mt-3 text-truncate text-center">
-              {{ form.title }}
+              {{ form.type==='review'?'产品点评':'心得笔记' }}
             </div>
           </v-col>
           <v-col cols="2" class="text-right pr-0 pt-5">
@@ -119,8 +119,21 @@
       </v-row>
       <!--      内容-->
       <v-row>
-        <v-col v-html="form.content" style="text-align: justify">
+        <v-col id="content" v-html="form.content" style="text-align: justify">
 
+        </v-col>
+      </v-row>
+
+      <v-row v-if="form.type==='review'">
+        <v-col cols="12">
+          <v-card elevation="0" width="100px" style="background-color: rgba(238,238,238,0.71);"
+                  class="pa-1 my-1 mr-2 d-inline-block"  @click="$router.push('/production/'+production.pid)">
+            <v-img v-if="production.pictures[0]" :src="baseUrl+imgPrefixUrl+production.pictures[0]"></v-img>
+            <v-card-subtitle class="pa-0 pt-1 text-center overflow-hidden" style="max-height: 2.6rem">
+              {{production.title}} <br>
+              {{production.brandName}}
+            </v-card-subtitle>
+          </v-card>
         </v-col>
       </v-row>
       <!--      底部信息-->
@@ -180,7 +193,7 @@
 import ShowBigImage from "../components/ShowBigImage";
 import Comments from "../components/Comments";
 import {baseUrl, imgPrefixUrl, imageSize} from "../myConfig";
-import {printMsg, b64_to_utf8, myDateFormat, utf8_to_b64,rules} from "../util/util";
+import {printMsg, b64_to_utf8, myDateFormat, utf8_to_b64, rules, simpleCopy} from "../util/util";
 
 export default {
   name: "Article",
@@ -193,7 +206,8 @@ export default {
       content: '',
       showComments: true,
     },
-
+    baseUrl:baseUrl,
+    imgPrefixUrl:imgPrefixUrl,
     commentCount:0,
     approveCount:0,
     favouriteCount:0,
@@ -213,6 +227,10 @@ export default {
     loading: true,
     imgOverlay: false,
     imgSrc: '',
+
+    production:{
+      pictures:[]
+    }
   }),
   methods: {
 
@@ -237,6 +255,10 @@ export default {
         this.form.createTime = myDateFormat(this.form.createTime)
         this.processContent()
         this.loading = false
+
+        if (this.form.type==='review'){
+          this.getReviewProduction()
+        }
       }).catch(res => {
         this.$emit("toast", res.msg)
       })
@@ -308,6 +330,20 @@ export default {
     },
     onUpdateCommentsCount(count){
       this.commentCount = count
+    },
+    getReviewProduction(){
+      let data = {
+        pid:this.form.pid,
+        currentUid:this.$store.state.uid
+      }
+      this.$http.post('production/listProduction', data).then(res => {
+        res.data = res.data[0]
+        this.production = res.data
+        this.production.pictures = res.data.pictureList
+        printMsg(this.production)
+      }).catch(res => {
+        this.$emit("toast",res.msg)
+      })
     }
   },
   //监控pid变化手动更新页面内容

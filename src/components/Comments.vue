@@ -102,6 +102,19 @@
           <v-col cols="12" class="py-2 text-subtitle-2">
             {{ item.content }}
           </v-col>
+          <!--          评论详情中的 图片-->
+          <v-col cols="12" v-if="item.pics.length > 0" class="text-left">
+            <v-img
+                v-for="(pic,i) in item.pics"
+                :src="baseUrl+imgPrefixUrl+pic"
+                :width="picScale"
+                :height="picScale"
+                class="d-inline-block ma-1"
+                :key="i"
+                @click.stop="showImage(pic,false)"
+            ></v-img>
+          </v-col>
+
           <v-col cols="6" class="py-0 text-caption">
             {{ item.createTime }}
           </v-col>
@@ -150,6 +163,8 @@ export default {
   },
 
   data: () => ({
+    baseUrl:baseUrl,
+    imgPrefixUrl:imgPrefixUrl,
     imageSize: imageSize,
     rules: rules,
     newCommentContentRaw: '',
@@ -173,10 +188,19 @@ export default {
 
     comments: [],
     bigImgSrc:'',
-    showBigImg:false
+    showBigImg:false,
+
+    picScale: 95,
 
   }),
   methods: {
+    showImage(src,raw=false){
+      if (!raw){
+        src = baseUrl+imgPrefixUrl+src;
+      }
+      this.bigImgSrc = src;
+      this.showBigImg=true;
+    },
     setImg(imgs) {
       this.newCommentForm.pics = imgs.new
       printMsg(imgs)
@@ -250,7 +274,7 @@ export default {
           this.comments = res.data.map(a => {
             a.content = b64_to_utf8(a.content);
             a.createTime = myDateFormat(a.createTime);
-            a.pics = a.pics.split(',')
+            a.pics? a.pics = a.pics.split(','):[]
             return a
           })
           if (res.total === this.comments.length) {

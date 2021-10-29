@@ -75,11 +75,11 @@
                   dense
                   half-increments
                   hover
-                  :value="3.8"
+                  :value="form.svgScore"
                   size="18">
 
               </v-rating>
-              <div class="text-caption">3.5</div>
+              <div class="text-caption">{{form.svgScore}}</div>
             </v-card-subtitle>
           </v-card>
         </v-col>
@@ -226,6 +226,7 @@ export default {
       usage: '',
       forSkin: [],
       pictures: [],
+      svgScore:0
     },
     skinTypes:[],
     cps:[],
@@ -287,6 +288,7 @@ export default {
         res.data.forSkin = res.data.forSkin.map(a=>a.valueName).join(' ')
         printMsg(res.data.forSkin)
         simpleCopy(res.data,this.form)
+        this.form.svgScore = parseFloat(res.data.svgScore)
         this.favourite = res.data.favourite
         this.favouriteCount = res.data.favouriteCount
         this.loading=false
