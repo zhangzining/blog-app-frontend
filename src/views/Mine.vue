@@ -97,8 +97,8 @@
         </v-col>
       </v-row>
     </v-container>
-    <favourites v-if="chooseIndex===1"></favourites>
-    <subscribes v-if="chooseIndex===2"></subscribes>
+    <favourites v-if="chooseIndex===1" :from-uid="$store.state.uid"></favourites>
+    <subscribes v-if="chooseIndex===2" :from-uid="$store.state.uid"></subscribes>
     <publications v-if="chooseIndex===3"></publications>
     <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
   </v-main>
@@ -123,6 +123,8 @@ export default {
 
     imgOverlay:false,
     imgSrc:'',
+
+
   }),
   mounted() {
     this.scores = this.$store.getters.getScores;

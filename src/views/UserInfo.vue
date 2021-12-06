@@ -5,49 +5,80 @@
         align="center"
         height="60px"
     >
-      <v-col cols="2" class="text-left pl-0">
-        <v-btn icon @click="$router.back()" class=" justify-start">
-          <v-icon color="lighten-1">mdi-arrow-left</v-icon>
-        </v-btn>
-      </v-col>
-      <v-col cols="8" class="text-center text-truncate">
-        用户信息
-      </v-col>
-      <v-col cols="2" class="pr-0 text-right">
-        <v-menu offset-y>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-                small
-                icon
-                v-bind="attrs"
-                v-on="on"
-            >
-              <v-icon class="lighten-4">mdi-dots-vertical</v-icon>
+      <v-container>
+        <v-row justify="center" class="py-0">
+          <v-col cols="2" class="text-left pl-0">
+            <v-btn icon @click="$router.back()" class="ml-n3">
+              <v-icon color="lighten-1">mdi-arrow-left</v-icon>
             </v-btn>
-          </template>
-          <v-list dense>
-            <v-list-item dense>
-              <v-list-item-title>举报</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-      </v-col>
+          </v-col>
+          <v-col cols="8">
+            <div class="mt-3 text-truncate text-center">
+              用户信息
+            </div>
+          </v-col>
+          <v-col cols="2" class="text-right pr-0 pt-5">
+            <v-menu offset-y>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    small
+                    icon
+                    v-bind="attrs"
+                    v-on="on"
+                >
+                  <v-icon class="lighten-4">mdi-dots-vertical</v-icon>
+                </v-btn>
+              </template>
+              <v-list dense>
+                <v-list-item dense>
+                  <v-list-item-title>举报</v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </v-col>
+        </v-row>
+      </v-container>
     </v-app-bar>
 
     <v-container class="">
       <!--      头像等-->
       <v-row no-gutters class="px-3 mt-2">
-        <v-col cols="4">
-          <v-avatar size="85" color="grey lighten-3" @click="showImage('https://picsum.photos/id/11/500/300',true)" >
-            <img
-                :src="$store.getters.getAvatar"
-            >
+        <v-col cols="4" class="text-center">
+          <v-avatar size="85" color="grey lighten-3" @click="showImage(getAvatar,true)" >
+            <v-img
+                :src="getAvatar"
+            />
           </v-avatar>
         </v-col>
         <v-col cols="8">
-          <div class="text-h6 font-weight-bold" >{{username}}</div>
-          <div class="text-subtitle-2">{{description}}</div>
-          <div class="text-caption" v-if="scores">{{scores[0].type}}|{{scores[1].type}}|{{scores[2].type}}|{{scores[3].type}}</div>
+          <v-row>
+            <v-col cols="8">
+              <div class="text-h6 font-weight-bold text-truncate" >{{userInfo.nickname}}</div>
+            </v-col>
+            <v-col cols="4" class="pb-0 pt-3 text-right" v-show="userInfo.uid!==$store.state.uid">
+              <v-btn
+                  small
+                  color="primary"
+                  v-if="userSubscribed"
+                  @click="cancelSubscribe"
+              >
+                已关注
+              </v-btn>
+              <v-btn
+                  small
+                  outlined
+                  color="primary"
+                  v-else
+                  @click="doSubscribe"
+              >
+                <v-icon class="lighten-4 ma-0 pa-0" size="15">mdi-plus</v-icon>
+                关注
+              </v-btn>
+            </v-col>
+          </v-row>
+
+          <div class="text-subtitle-2">{{userInfo.description}}</div>
+          <div class="text-caption" v-if="userInfo.skinType">{{userInfo.skinType}}</div>
           <div class="text-caption" v-else>未进行肤质测试</div>
         </v-col>
       </v-row>
@@ -97,9 +128,9 @@
         </v-col>
       </v-row>
     </v-container>
-    <favourites v-if="chooseIndex===1"></favourites>
-    <subscribes v-if="chooseIndex===2"></subscribes>
-    <publications v-if="chooseIndex===3"></publications>
+    <favourites v-if="chooseIndex===1" :from-uid="$route.params.uid"></favourites>
+    <subscribes v-if="chooseIndex===2" :from-uid="$route.params.uid"></subscribes>
+    <publications v-if="chooseIndex===3" ></publications>
 
     <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
   </v-main>
@@ -111,15 +142,23 @@ import Favourites from "../components/Favourites";
 import Publications from "../components/Publications";
 import ShowBigImage from "../components/ShowBigImage";
 import {baseUrl, imgPrefixUrl} from "../myConfig";
+import {simpleCopy} from "../util/util";
 
 export default {
   name: "UserInfo",
   components: {Subscribes,Favourites,Publications,ShowBigImage},
   data:()=>({
-    username:'zzzz',
-    chooseIndex:1,
-    description:'你在想皮尺',
+    userInfo:{
+      uid:'',
+      nickname:'',
+      description:'',
+      skinType:'',
+      avatar:'',
 
+    },
+
+    userSubscribed: true,
+    chooseIndex:0,
 
     imgOverlay:false,
     imgSrc:'',
@@ -132,7 +171,60 @@ export default {
       }
       this.imgSrc = src;
       this.imgOverlay=true;
+    },
+    getUserInfo(){
+      let data = {
+        uid : this.$route.params.uid,
+        fromUid:this.$store.state.uid
+      }
+      this.$http.post('user/getUser',data).then(res=>{
+        let result = res.data[0]
+        simpleCopy(result,this.userInfo)
+        this.userSubscribed = !!result.subscribed
+        if (result.skinType){
+          this.userInfo.skinType = result.skinType.split('|').map(a=>a.split(':')[1]).join('|')
+        }
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
+    },
+    doSubscribe(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toUid:this.userInfo.uid,
+      }
+      this.$http.post('subscribe/doSubscribe', data).then(res => {
+        this.userSubscribed = true
+        this.$emit('toast','关注成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelSubscribe(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toUid:this.userInfo.uid,
+      }
+      this.$http.post('subscribe/cancelSubscribe', data).then(res => {
+        this.userSubscribed = false
+        this.$emit('toast','取消关注成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+
+  },
+  computed:{
+    getAvatar(){
+      if (this.userInfo.avatar){
+        return baseUrl+imgPrefixUrl+this.userInfo.avatar
+      }else{
+        return ''
+      }
     }
+  },
+  beforeMount() {
+    this.getUserInfo()
   }
 }
 </script>

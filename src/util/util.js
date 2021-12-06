@@ -1,4 +1,4 @@
-import {debugMode} from "../myConfig";
+import {baseUrl, debugMode, imgPrefixUrl} from "../myConfig";
 
 function checkType(any) {
   return Object.prototype.toString.call(any).slice(8, -1)
@@ -116,4 +116,12 @@ export function utf8_to_b64( str ) {
 
 export function b64_to_utf8( str ) {
   return decodeURIComponent(escape(window.atob( str )));
+}
+
+export function getImg(img){
+  if (img){
+    return baseUrl+imgPrefixUrl+img
+  }else{
+    return ''
+  }
 }

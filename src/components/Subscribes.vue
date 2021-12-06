@@ -8,38 +8,63 @@
 
 
       <v-list-item
-          v-if="items.length"
+          v-if="users"
           :key="item.title"
-          v-for="(item, index) in items"
+          v-for="(item, index) in users"
+          @click="$router.push('/userInfo/'+item.uid)"
       >
         <v-list-item-avatar size="50">
-          <v-img :src="item.avatar"></v-img>
+          <v-img :src="getImg(item.avatar)"></v-img>
         </v-list-item-avatar>
 
         <v-list-item-content>
-          <v-list-item-title>{{item.username}}</v-list-item-title>
+          <v-list-item-title>{{item.nickname}}</v-list-item-title>
           <v-list-item-subtitle>{{item.subscribes}}个关注 {{item.publications}}篇文章</v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
-      <v-card-subtitle v-else>还没有关注用户哦</v-card-subtitle>
+      <v-card-subtitle v-if="!users.length" class="text-center">还没有关注用户哦</v-card-subtitle>
     </v-list>
   </v-container>
 </template>
 
 <script>
+import {getImg} from "../util/util";
+
 export default {
   name: "Subscribes",
+  props:['fromUid'],
   data: () => ({
-    items: [
-      {username:'斑斑驳驳',avatar:"https://cdn.vuetifyjs.com/images/lists/1.jpg",subscribes:5,publications:10},
-      {username:'1斑斑驳驳',avatar:"https://cdn.vuetifyjs.com/images/lists/1.jpg",subscribes:5,publications:20},
-      {username:'2斑斑驳驳',avatar:"https://cdn.vuetifyjs.com/images/lists/1.jpg",subscribes:5,publications:110},
-      {username:'3斑斑驳驳',avatar:"https://cdn.vuetifyjs.com/images/lists/1.jpg",subscribes:5,publications:1120},
-    ]
+    users:[],
+    loadingSubscribes:false,
+    hasMoreSubscribes:true,
+    subscribePage:{
+      page:0,
+      row:5
+    }
   }),
-  methods: {},
+  methods: {
+    getSubscribes(){
+      this.loadingSubscribes = true
+      let data = {
+        fromUid:this.fromUid,
+        page:1,
+        row:(this.subscribePage.page+=1)*this.subscribePage.row
+      }
+      this.$http.post('subscribe/listSubscribes', data).then(res => {
+        this.users = res.data || []
+        this.loadingSubscribes = false
+        if (res.total===this.productions.length){
+          this.hasMoreSubscribes = false
+        }
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+        this.loadingSubscribes = false
+      })
+    },
+    getImg,
+  },
   mounted() {
-
+    this.getSubscribes();
   }
 }
 </script>

@@ -51,7 +51,7 @@
     <!--      用户评论-->
     <v-row v-for="item in comments" :key="item.cid">
       <v-col cols="2" class="text-center">
-        <v-avatar>
+        <v-avatar @click="$router.push('/userInfo/'+item.uid)">
           <v-img v-if="getAvatarPath(item.avatar)" :src="getAvatarPath(item.avatar)"></v-img>
         </v-avatar>
       </v-col>

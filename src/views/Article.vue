@@ -83,7 +83,7 @@
       <!--      头像-->
       <v-row>
         <v-col cols="2" class="text-center">
-          <v-avatar @click="showImage(getAvatarPath,true)">
+          <v-avatar @click="$router.push('/userInfo/'+form.publisher)">
             <v-img :src="getAvatarPath" v-if="getAvatarPath"></v-img>
           </v-avatar>
         </v-col>
@@ -93,11 +93,12 @@
               <span class="text-subtitle-1">{{ form.nickname }}</span>
             </v-col>
             <!--            关注按钮-->
-            <v-col cols="4" class="pb-0 pt-1 text-right">
+            <v-col cols="4" class="pb-0 pt-1 text-right" v-show="form.publisher!==$store.state.uid">
               <v-btn
                   small
                   color="primary"
-                  v-if="userSubscribed" @click="userSubscribed=false"
+                  v-if="userSubscribed"
+                  @click="cancelSubscribe"
               >
                 已关注
               </v-btn>
@@ -105,7 +106,8 @@
                   small
                   outlined
                   color="primary"
-                  v-else @click="userSubscribed=true"
+                  v-else
+                  @click="doSubscribe"
               >
                 <v-icon class="lighten-4">mdi-plus</v-icon>
                 关注
@@ -212,14 +214,9 @@ export default {
     approveCount:0,
     favouriteCount:0,
 
-    article: {
-      aid: '',
-    },
-
     userSubscribed: true,
     approved: false,
     favourite: false,
-    subscribed: true,
 
     showComments: true,
     showAddComment: false,
@@ -235,7 +232,7 @@ export default {
   methods: {
 
     showImage(src, raw = false) {
-      if (!raw) {
+  if (!raw) {
         src = baseUrl + imgPrefixUrl + src;
       }
       this.imgSrc = src;
@@ -248,6 +245,7 @@ export default {
         this.approved = !!res.data[0].approved
         this.favourite = !!res.data[0].favourite
         this.approveCount = res.data[0].approveCount
+        this.userSubscribed = !!res.data[0].subscribed
         this.favouriteCount = res.data[0].favouriteCount
         this.form = res.data[0]
         this.form = Object.assign(res.data[0], res.data[0].publisherUser)
@@ -324,6 +322,30 @@ export default {
         this.favourite = false
         this.favouriteCount-=1
         this.$emit('toast','取消收藏成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    doSubscribe(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toUid:this.form.uid,
+      }
+      this.$http.post('subscribe/doSubscribe', data).then(res => {
+        this.userSubscribed = true
+        this.$emit('toast','关注成功')
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+    cancelSubscribe(){
+      let data = {
+        fromUid:this.$store.state.uid,
+        toUid:this.form.uid,
+      }
+      this.$http.post('subscribe/cancelSubscribe', data).then(res => {
+        this.userSubscribed = false
+        this.$emit('toast','取消关注成功')
       }).catch(res => {
         this.$emit("toast", res.msg)
       })
