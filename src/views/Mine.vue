@@ -54,15 +54,15 @@
       <v-row no-gutters class="mt-2">
         <v-col cols="4" class="text-center">
           <div class="text-subtitle-2">我关注的</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(subscribeCount)}}</div>
         </v-col>
         <v-col cols="4" class="text-center">
           <div class="text-subtitle-2">关注我的</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(subscriberCount)}}</div>
         </v-col>
         <v-col cols="4" class="text-center">
-          <div class="text-subtitle-2">获赞</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2">我的文章</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(articleCount)}}</div>
         </v-col>
       </v-row>
       <v-divider class="mt-3"></v-divider>
@@ -110,6 +110,7 @@ import Favourites from "../components/Favourites";
 import Publications from "../components/Publications";
 import ShowBigImage from "../components/ShowBigImage";
 import {baseUrl, imgPrefixUrl} from "../myConfig";
+import {simpleCopy,myNumberFormat} from "../util/util";
 
 export default {
   name: "Mine",
@@ -123,7 +124,9 @@ export default {
 
     imgOverlay:false,
     imgSrc:'',
-
+    articleCount:'',
+    subscribeCount:'',
+    subscriberCount:'',
 
   }),
   mounted() {
@@ -134,8 +137,10 @@ export default {
     this.description = this.$store.state.description
     this.nickname = this.$store.state.nickname
     this.avatar = this.$store.getters.getAvatar
+    this.getUserInfo()
   },
   methods:{
+    myNumberFormat,
     showImage(src,raw=false){
       if (src==='') return
 
@@ -144,7 +149,20 @@ export default {
       }
       this.imgSrc = src;
       this.imgOverlay=true;
-    }
+    },
+    getUserInfo(){
+      let data = {
+        uid : this.$store.state.uid
+      }
+      this.$http.post('user/getUser',data).then(res=>{
+        let result = res.data[0]
+        this.articleCount = result.articleCount
+        this.subscribeCount = result.subscribeCount
+        this.subscriberCount = result.subscriberCount
+      }).catch(res=>{
+        this.$emit('toast',res.msg)
+      })
+    },
   }
 }
 </script>

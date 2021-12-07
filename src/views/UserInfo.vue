@@ -85,15 +85,15 @@
       <v-row no-gutters class="mt-2">
         <v-col cols="4" class="text-center">
           <div class="text-subtitle-2">ta关注的</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(userInfo.subscribeCount)}}</div>
         </v-col>
         <v-col cols="4" class="text-center">
           <div class="text-subtitle-2">关注ta的</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(userInfo.subscriberCount)}}</div>
         </v-col>
         <v-col cols="4" class="text-center">
-          <div class="text-subtitle-2">获赞</div>
-          <div class="text-subtitle-2 font-weight-bold">1000W</div>
+          <div class="text-subtitle-2">ta的文章</div>
+          <div class="text-subtitle-2 font-weight-bold">{{myNumberFormat(userInfo.articleCount)}}</div>
         </v-col>
       </v-row>
       <v-divider class="mt-3"></v-divider>
@@ -142,7 +142,7 @@ import Favourites from "../components/Favourites";
 import Publications from "../components/Publications";
 import ShowBigImage from "../components/ShowBigImage";
 import {baseUrl, imgPrefixUrl} from "../myConfig";
-import {simpleCopy} from "../util/util";
+import {simpleCopy,myNumberFormat} from "../util/util";
 
 export default {
   name: "UserInfo",
@@ -154,7 +154,9 @@ export default {
       description:'',
       skinType:'',
       avatar:'',
-
+      articleCount:'',
+      subscribeCount:'',
+      subscriberCount:'',
     },
 
     userSubscribed: true,
@@ -165,6 +167,7 @@ export default {
 
   }),
   methods:{
+    myNumberFormat,
     showImage(src,raw=false){
       if (!raw){
         src = baseUrl+imgPrefixUrl+src;

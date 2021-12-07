@@ -19,7 +19,7 @@
 
         <v-list-item-content>
           <v-list-item-title>{{item.nickname}}</v-list-item-title>
-          <v-list-item-subtitle>{{item.subscribes}}个关注 {{item.publications}}篇文章</v-list-item-subtitle>
+          <v-list-item-subtitle>{{item.subscriberCount}}个关注 {{item.articleCount}}篇文章</v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
       <v-card-subtitle v-if="!users.length" class="text-center">还没有关注用户哦</v-card-subtitle>
