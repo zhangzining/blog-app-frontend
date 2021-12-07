@@ -23,16 +23,19 @@
         </v-list-item-content>
       </v-list-item>
       <v-card-subtitle v-if="!users.length" class="text-center">还没有关注用户哦</v-card-subtitle>
+      <load-more :loading="loadingSubscribes" v-if="hasMoreSubscribes" @onLoadMore="getSubscribes"></load-more>
     </v-list>
   </v-container>
 </template>
 
 <script>
 import {getImg} from "../util/util";
+import LoadMore from "./LoadMore";
 
 export default {
   name: "Subscribes",
   props:['fromUid'],
+  components: {LoadMore},
   data: () => ({
     users:[],
     loadingSubscribes:false,
@@ -53,7 +56,7 @@ export default {
       this.$http.post('subscribe/listSubscribes', data).then(res => {
         this.users = res.data || []
         this.loadingSubscribes = false
-        if (res.total===this.productions.length){
+        if (res.total===this.users.length){
           this.hasMoreSubscribes = false
         }
       }).catch(res => {

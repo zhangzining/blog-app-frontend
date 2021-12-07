@@ -203,7 +203,7 @@ export default {
   data: () => ({
     form: {
       aid: '',
-      title: "这是一篇文章",
+      title: "",
 
       content: '',
       showComments: true,

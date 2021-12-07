@@ -130,7 +130,7 @@
     </v-container>
     <favourites v-if="chooseIndex===1" :from-uid="$route.params.uid"></favourites>
     <subscribes v-if="chooseIndex===2" :from-uid="$route.params.uid"></subscribes>
-    <publications v-if="chooseIndex===3" ></publications>
+    <publications v-if="chooseIndex===3" :from-uid="$route.params.uid"></publications>
 
     <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
   </v-main>
