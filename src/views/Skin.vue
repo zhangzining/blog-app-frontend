@@ -108,7 +108,7 @@ export default {
   name: "Skin",
   data: () => ({
     scores: undefined,
-    username: '斑斑驳驳',
+    username: '我的肤质',
     reports: [],
     moreInfo: false,
   }),

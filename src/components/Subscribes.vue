@@ -22,7 +22,7 @@
           <v-list-item-subtitle>{{item.subscriberCount}}个关注 {{item.articleCount}}篇文章</v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
-      <v-card-subtitle v-if="!users.length" class="text-center">还没有关注用户哦</v-card-subtitle>
+      <v-card-subtitle v-if="!(users.length||loadingSubscribes)" class="text-center">还没有关注用户哦</v-card-subtitle>
       <load-more :loading="loadingSubscribes" v-if="hasMoreSubscribes" @onLoadMore="getSubscribes"></load-more>
     </v-list>
   </v-container>

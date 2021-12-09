@@ -10,9 +10,9 @@
       <v-container>
         <v-row justify="center" class="py-0">
           <v-col cols="12" class="px-0">
-            <v-chip color="grey lighten-2" class="full-width" to="/search">
+            <v-chip color="grey lighten-2" class="full-width" :to="'/search?keyword='+keyword">
               <v-icon size="20" color="grey lighten-1">mdi-magnify</v-icon>
-              &nbsp;<span class="text--lighten-1">搜索感兴趣的文章</span>
+              &nbsp;<span class="text--lighten-1">{{ keyword || '搜索感兴趣的内容' }}</span>
             </v-chip>
           </v-col>
         </v-row>
@@ -29,8 +29,8 @@
         <v-tab key="0">
           产品
         </v-tab>
-        <v-tab v-for="(tag,index) in article" :key="index+1" v-text="tag.tag?tag.tag:'文章'">
-
+        <v-tab key="1">
+          文章
         </v-tab>
 
       </v-tabs>
@@ -38,7 +38,7 @@
         <!--        产品-->
         <v-tab-item key="0">
           <v-list three-line>
-            <v-list-item v-for="(li,index) in production.items" :key="index" :to="`/production/${li.pid}`">
+            <v-list-item v-for="(li,index) in productions" :key="index" :to="`/production/${li.pid}`">
               <v-list-item-avatar rounded size="70">
                 <v-img v-if="getImgPath(li.pictureList[0])" :src="getImgPath(li.pictureList[0])"></v-img>
                 <v-img v-else src="@/assets/index-logo.png"></v-img>
@@ -46,16 +46,17 @@
 
               <v-list-item-content>
                 <v-list-item-title>{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle>{{ li.brandName }}</v-list-item-subtitle>
+                <v-list-item-subtitle>{{ li.brandName }} {{li.favouriteCount}}次收藏</v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>
-          <load-more v-if="production.hasMore" :loading="production.loading" @onLoadMore="getProductions"></load-more>
+          <v-card-subtitle v-if="!(productions.length||loadingProductions)" class="text-center">找不到相关内容</v-card-subtitle>
+          <load-more v-if="hasMoreProductions" :loading="loadingProductions" @onLoadMore="getProductions()"></load-more>
         </v-tab-item>
         <!--        文章-->
-        <v-tab-item v-for="(tag,index) in article" :key="index+1">
+        <v-tab-item key="1">
           <v-list three-line>
-            <v-list-item v-for="(li,index) in tag.items" :key="index" :to="`/article/${li.aid}`">
+            <v-list-item v-for="(li,index) in articles" :key="index" :to="`/article/${li.aid}`">
               <v-list-item-avatar rounded size="70">
                 <v-avatar color="secondary" rounded size="70"><span class="white--text text-h5">{{ li.title }}</span>
                 </v-avatar>
@@ -63,11 +64,12 @@
 
               <v-list-item-content>
                 <v-list-item-title>{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle>{{ li.subtitle }}</v-list-item-subtitle>
+                <v-list-item-subtitle>{{li.approveCount}}个点赞 {{li.favouriteCount}}次收藏</v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>
-          <load-more v-if="tag.hasMore" :loading="tag.loading" @onLoadMore="getArticles(tag)"></load-more>
+          <v-card-subtitle v-if="!(articles.length||loadingArticles)" class="text-center">找不到相关内容</v-card-subtitle>
+          <load-more v-if="hasMoreArticles" :loading="loadingArticles" @onLoadMore="getArticles()"></load-more>
         </v-tab-item>
         <!--        话题-->
         <!--        <v-tab-item key="2">-->
@@ -101,25 +103,28 @@ export default {
   components: {LoadMore},
   data: () => ({
     tabModel: 0,
-    production: {
-      page: 1,
-      row: 5,
-      loading: false,
-      hasMore: true,
-      items: []
-    },
-    article: [
-      {
-        tag:'',
-        page:1,
-        row:5,
-        loading:false,
-        hasMore: true,
-        items:[]
-      }
-    ],
+
+    productions: [],
+    articles: [],
+
+    loadingProductions: false,
+    loadingArticles: false,
+    hasMoreProductions: false,
+    hasMoreArticles: false,
+
     tags: [],
 
+    keyword: '',
+    histories: [],
+    hotSearchTags: [],
+    articlePage: {
+      page: 0,
+      row: 5
+    },
+    productionPage: {
+      page: 0,
+      row: 5
+    }
   }),
   methods: {
     getImgPath(avatar) {
@@ -129,55 +134,58 @@ export default {
         return ''
       }
     },
-    getProductions() {
-      this.$http.post('production/listProduction', {page:this.production.page,row:this.production.row}).then(res => {
-        this.production.items = this.production.items.concat(res.data)
-        if (res.data.length<this.production.row){
-          this.production.hasMore = false
-        }else{
-          this.production.page+=1
+    getProductionsAndArticles(data) {
+      this.$http.post('content/search', data).then(res => {
+        let productions = res.data.productions
+        let articles = res.data.articles
+        if (productions) {
+          this.productions = productions.data || []
+          this.hasMoreProductions = !this.productions.length === productions.total
+          this.loadingProductions = false
+        }
+        if (articles) {
+          this.articles = articles.data || []
+          this.hasMoreArticles = !this.articles.length === articles.total
+          this.loadingArticles = false
         }
       }).catch(res => {
-        this.$emit("toast",res.msg)
+        this.$emit("toast", res.msg)
         this.loading = false
       })
     },
-    getArticles(obj) {
-      this.$http.post('article/listArticle',{tags:obj.tag,page:obj.page,row:obj.row}).then(res=>{
-        obj.items = obj.items.concat(res.data)
-        if (res.data.length<obj.row){
-          obj.hasMore = false
-        }else{
-          obj.page+=1
-        }
-      }).catch(res=>{
-        this.$emit('toast',res.msg)
+    getProductions() {
+      this.loadingProductions = true
+      this.getProductionsAndArticles({
+        keyword: this.keyword,
+        mode: "production",
+        page: 1,
+        row:(this.productionPage.page+=1)*this.productionPage.row
       })
     },
-    initArticles() {
-      for (const tag of this.tags) {
-        let o = {
-          tag: tag,
-          page: 1,
-          row: 5,
-          loading: false,
-          hasMore: true,
-          items: []
-        }
-        this.article.push(o)
-      }
-
-      for (const tag of this.article) {
-        this.getArticles(tag)
-      }
+    getArticles() {
+      this.loadingArticles = true
+      this.getProductionsAndArticles({
+        keyword: this.keyword,
+        mode: "article",
+        page: 1,
+        row:(this.articlePage.page+=1)*this.articlePage.row
+      })
     }
   },
   beforeMount() {
-    if (window.localStorage.getItem("tags")) {
-      this.tags = window.localStorage.getItem("tags").split(',').filter(a => !!a)
+    // 从query中获得关键词 并发起搜索
+    if (this.$route.query.keyword) {
+      this.keyword = this.$route.query.keyword
     }
-    this.getProductions()
-    this.initArticles()
+
+    this.loadingProductions = true
+    this.loadingArticles = true
+    this.getProductionsAndArticles({
+      keyword: this.keyword,
+      mode: "all",
+      page: 1,
+      row: 5
+    })
   }
 }
 </script>

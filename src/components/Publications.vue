@@ -22,7 +22,7 @@
           <v-list-item-subtitle>{{item.commentCount}}条评论 {{item.approveCount}}个点赞 {{item.favouriteCount}}次收藏</v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
-      <v-card-subtitle v-if="!reviews.length" class="text-center">还没有写产品点评哦</v-card-subtitle>
+      <v-card-subtitle v-if="!(reviews.length||loadingReviews)" class="text-center">还没有写产品点评哦</v-card-subtitle>
       <load-more :loading="loadingReviews" v-if="hasMoreReviews" @onLoadMore="getUserReviews"></load-more>
     </v-list>
     <v-list two-line>
@@ -47,7 +47,7 @@
           <v-list-item-subtitle>{{item.commentCount}}条评论 {{item.approveCount}}个点赞 {{item.favouriteCount}}次收藏</v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
-      <v-card-subtitle v-if="!articles.length" class="text-center">还没有写心得笔记哦</v-card-subtitle>
+      <v-card-subtitle v-if="!(articles.length||loadingArticles)" class="text-center">还没有写心得笔记哦</v-card-subtitle>
       <load-more :loading="loadingArticles" v-if="hasMoreArticles" @onLoadMore="getUserArticles"></load-more>
     </v-list>
   </v-container>
