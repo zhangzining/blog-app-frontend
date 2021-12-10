@@ -145,10 +145,10 @@ export default {
     },
     onImgUpdate(imgs) {
       if (imgs.new) {
-        printMsg('new images: ' + imgs.new)
+        printMsg('new images: ' + imgs.new,this)
       }
       if (imgs.old) {
-        printMsg('old images: ' + imgs.old)
+        printMsg('old images: ' + imgs.old,this)
       }
       this.newPics = imgs.new
     },
@@ -162,7 +162,7 @@ export default {
           this.doCommit()
         }).catch(res => {
           this.overlay = false
-          printMsg(res.msg)
+          printMsg(res.msg,this)
         })
       } else {
         this.form.pictures = this.oldPics.join(',')
@@ -170,8 +170,8 @@ export default {
       }
     },
     doCommit() {
-      printMsg("准备提交的数据：")
-      printMsg(this.form)
+      printMsg("准备提交的数据：",this)
+      printMsg(this.form,this)
       if (this.form.forSkin.length === 0) {
         this.form.forSkin = this.skinTypes.map(a => a.value)
       }else{

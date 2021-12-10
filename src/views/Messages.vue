@@ -32,7 +32,10 @@
               </template>
               <v-list dense>
                 <v-list-item dense>
-                  <v-list-item-title>已读全部</v-list-item-title>
+                  <v-list-item-title @click="readAllMessage">已读全部</v-list-item-title>
+                </v-list-item>
+                <v-list-item dense disabled>
+                  <v-list-item-title class="red--text" disabled>删除全部</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -42,57 +45,95 @@
     </v-app-bar>
 
     <v-container class="mt-15">
-      <v-row justify="center" v-for="i in 10" :key="i">
+      <v-row justify="center" v-for="(item,index) in messages" :key="index">
         <v-col cols="12" class="text-center pb-0">
-          <div class="text-caption lighten-2">2021-12-1</div>
+          <div class="text-caption lighten-2">{{myDateFormat(item.createTime)}}</div>
         </v-col>
-        <v-col cols="12" @click="$router.push(`/message/${i}`)">
+        <v-col cols="12" @click="$router.push(`/message/${item.mid}`)">
           <v-card>
 
             <v-card-title class="text-body-1 mb-2">
               <v-badge
                   color="red"
                   dot
-                  :value="false"
+                  :value="item.status===1"
               >
-                系统消息
+                {{item.title}}
               </v-badge>
             </v-card-title>
 
-            <v-card-subtitle style="height: 3rem;text-overflow: ellipsis" class="overflow-hidden" v-html="messageContent">
+            <v-card-subtitle style="height: 3rem;text-overflow: ellipsis" class="overflow-hidden" v-html="preProcessContent(item.content)">
 
             </v-card-subtitle>
           </v-card>
         </v-col>
 
       </v-row>
-      <load-more :loading="loadingMessages" @onLoadMore="loadMoreMessages"></load-more>
+      <load-more :loading="loadingMessages" v-if="hasMoreMessage" @onLoadMore="loadMoreMessages"></load-more>
     </v-container>
   </v-main>
 </template>
 
 <script>
 import LoadMore from "../components/LoadMore";
+import {myDateFormat, printMsg, b64_to_utf8} from "../util/util";
+
 export default {
   name: "Messages",
   components:{LoadMore},
   data:()=>({
     loadingMessages:false,
-    messageContent:"<p><a href=\"/sadfasd/asdf\" rel=\"noopener noreferrer\" target=\"_blank\">sffa e</a>fd  f阿斯顿发斯蒂芬阿萨德佛拉砂石的接口萨克家里的饭那圣诞节快乐奇偶暗示打法鸡媕娿领福卡嗯啊十多年你拉屎的念佛爱谁法鸡人聚集了来维护费了</p>"
+    hasMoreMessage:true,
+    messageContent:'',
+    messages:[],
+    messagePage:{
+      page:0,
+      row:5
+    }
   }),
   mounted() {
-    let reg = /<a href="(.*?)".*?>(.*?)<\/a>/
-    let res = reg.exec(this.messageContent)
-    console.log(reg.exec(this.messageContent))
-    this.messageContent=this.messageContent.replace(res[0],`<a href="${res[1]}">${res[2]}</a>`)
-    console.log(this.messageContent)
+    this.loadMoreMessages()
   },
   methods:{
+    myDateFormat,
     loadMoreMessages(){
-      this.loadingMessages = true;
-      setTimeout( ()=>{
+      this.loadingMessages = true
+      let data = {
+        toUid: this.$store.state.uid,
+        page:1,
+        row:(this.messagePage.page+=1)*this.messagePage.row
+      }
+      this.$http.post('message/listMessages',data).then(res => {
+        this.messages = res.data
+        if(this.messages){
+          this.messages.map(a=>a.content = b64_to_utf8(a.content))
+        }
+        this.hasMoreMessage = ! (this.messages.length === res.total)
         this.loadingMessages = false
-      },3000)
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+        this.loadingMessages = false
+      })
+    },
+    preProcessContent(str){
+      let reg = /<a href="(.*?)".*?>(.*?)<\/a>/
+      let res = reg.exec(str)
+      if (res){
+        printMsg(reg.exec(str),this)
+        str = str.replace(res[0],`<a href="${res[1]}">${res[2]}</a>`)
+        printMsg(str,this)
+      }
+      return str
+    },
+    readAllMessage(){
+      let data ={
+        toUid: this.$store.state.uid,
+      }
+      this.$http.post('message/readAllMessage',data).then(res => {
+        this.$emit("toast", "已读全部成功")
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
     }
   }
 }

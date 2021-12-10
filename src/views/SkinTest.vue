@@ -388,7 +388,7 @@ export default {
         }
       }
       this.skinType = this.skinType.map(a=>`${a.alias}:${a.type}`).join('|')
-      printMsg(this.skinType)
+      printMsg(this.skinType,this)
 
       let data ={
         uid:this.uid,

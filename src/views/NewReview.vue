@@ -158,7 +158,7 @@ export default {
     },
     commit(){
       this.processContent()
-      printMsg(this.form.content)
+      printMsg(this.form.content,this)
 
       //校验表单
       if (!this.$refs['title'].validate(true) || !this.$refs['production'].validate(true)){

@@ -115,7 +115,7 @@ export default {
           action: baseUrl + "file/saveImageFD",
           accept: "image/jpg, image/png, image/gif, image/jpeg",
           response: (res) => {
-            printMsg(res)
+            printMsg(res,this)
             return baseUrl + imgPrefixUrl + res;
           },
           headers: (xhr) => {
@@ -163,7 +163,7 @@ export default {
     },
     commit(){
       this.processContent()
-      printMsg(this.form.content)
+      printMsg(this.form.content,this)
 
       //校验表单
       if (!this.$refs['title'].validate(true) || !this.$refs['tags'].validate(true)){

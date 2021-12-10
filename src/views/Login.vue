@@ -257,7 +257,7 @@ export default {
         window.localStorage.setItem("remember", data.remember)
         if (this.$store.getters.isAdmin){
           this.$router.replace('/admin/index')
-          printMsg("admin User")
+          printMsg("admin User",this)
           return
         }
 

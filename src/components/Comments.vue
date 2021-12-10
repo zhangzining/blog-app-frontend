@@ -203,7 +203,7 @@ export default {
     },
     setImg(imgs) {
       this.newCommentForm.pics = imgs.new
-      printMsg(imgs)
+      printMsg(imgs,this)
     },
     doCommitComment() {
       if (!this.$refs['content'].validate(true)) {
@@ -215,7 +215,7 @@ export default {
       if (this.newCommentForm.pics.length > 0) {
         let data = {base64Files: this.newCommentForm.pics}
         this.$http.post('file/saveImages', data).then(res => {
-          printMsg(res)
+          printMsg(res,this)
           if (this.newCommentForm.pics) this.newCommentForm.pics = res.data.map(a => a.fileName).join(',')
           this.saveComment()
         }).catch(res => {
@@ -263,11 +263,11 @@ export default {
         page: 1,
         row: this.row * this.page
       }
-      printMsg(this.row)
-      printMsg(data)
+      printMsg(this.row,this)
+      printMsg(data,this)
       this.loadingMore = true
       this.$http.post('comment/listComment', data).then(res => {
-        printMsg(res.data)
+        printMsg(res.data,this)
         if (res.data) {
 
           res.data = res.data.map(a => Object.assign(a, a.user))

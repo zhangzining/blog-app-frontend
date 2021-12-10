@@ -232,7 +232,7 @@ export default {
   methods: {
 
     showImage(src, raw = false) {
-  if (!raw) {
+    if (!raw) {
         src = baseUrl + imgPrefixUrl + src;
       }
       this.imgSrc = src;
@@ -241,7 +241,7 @@ export default {
     getArticles() {
       let data = {aid: this.form.aid,currentUid:this.$store.state.uid}
       this.$http.post('article/listArticle', data).then(res => {
-        printMsg(res.data)
+        printMsg(res.data,this)
         this.approved = !!res.data[0].approved
         this.favourite = !!res.data[0].favourite
         this.approveCount = res.data[0].approveCount
@@ -362,7 +362,7 @@ export default {
         res.data = res.data[0]
         this.production = res.data
         this.production.pictures = res.data.pictureList
-        printMsg(this.production)
+        printMsg(this.production,this)
       }).catch(res => {
         this.$emit("toast",res.msg)
       })

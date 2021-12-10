@@ -259,7 +259,7 @@ export default {
     },
     setImage: function (output) {
       this.imgSrc = output.dataUrl
-      printMsg(output)
+      printMsg(output,this)
       this.cropper = new Cropper(this.$refs.imageCrop, {
         aspectRatio: 1,
         viewMode: 1,
@@ -280,7 +280,7 @@ export default {
           this.modifyingData.avatar = res.data.fileName
           this.overlay = false
         }).catch(res=>{
-          printMsg(res.msg)
+          printMsg(res.msg,this)
         })
       }else{
         this.overlay = false
@@ -295,7 +295,7 @@ export default {
       if(!(rules.required(this.modifyingData.nickname)===true) || !(rules.maxLength(15)(this.modifyingData.nickname)===true)){
         this.active.active0 = true
         this.$nextTick(()=>{
-          printMsg("tick nick")
+          printMsg("tick nick",this)
           this.$refs['nickname1'].validate(true)
         })
         return
@@ -303,7 +303,7 @@ export default {
       if (!(rules.maxLength(30)(this.modifyingData.description)===true)){
         this.active.active1 = true
         this.$nextTick(()=> {
-          printMsg("tick desc")
+          printMsg("tick desc",this)
           this.$refs['description1'].validate(true)
         })
         return

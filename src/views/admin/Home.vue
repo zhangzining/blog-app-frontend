@@ -133,7 +133,7 @@ export default {
     },
     // 这两个方法仅供手动使用
     newTab(item){
-      printMsg('打开新tab ',item.title)
+      printMsg('打开新tab '+item.title,this)
       this.activeTabs.push(item)
       // printMsg(this.activeTabs.length)
       this.changeTab(this.activeTabs.length-1)
@@ -141,7 +141,7 @@ export default {
     closeTab(item){
       for (let i = 0; i < this.activeTabs.length; i++) {
         if (this.activeTabs[i].title===item.title){
-          printMsg('关闭tab ',this.activeTabs[i].title)
+          printMsg('关闭tab '+this.activeTabs[i].title,this)
           this.removeTab(i)
           break;
         }

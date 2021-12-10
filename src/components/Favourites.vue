@@ -87,9 +87,7 @@ export default {
       this.$http.post('favourite/listFavourite', data).then(res => {
         this.productions = res.data || []
         this.loadingProductions = false
-        if (res.total===this.productions.length){
-          this.hasMoreProductions = false
-        }
+        this.hasMoreProductions = ! (res.total===this.productions.length)
       }).catch(res => {
         this.$emit("toast", res.msg)
         this.loadingArticles = false
@@ -106,9 +104,7 @@ export default {
       this.$http.post('favourite/listFavourite', data).then(res => {
         this.articles = res.data || []
         this.loadingArticles = false
-        if (res.total===this.articles.length){
-          this.hasMoreArticles = false
-        }
+        this.hasMoreArticles = ! (res.total===this.articles.length)
       }).catch(res => {
         this.$emit("toast", res.msg)
         this.loadingArticles = false

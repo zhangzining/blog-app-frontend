@@ -56,9 +56,7 @@ export default {
       this.$http.post('subscribe/listSubscribes', data).then(res => {
         this.users = res.data || []
         this.loadingSubscribes = false
-        if (res.total===this.users.length){
-          this.hasMoreSubscribes = false
-        }
+          this.hasMoreSubscribes = ! (res.total===this.users.length)
       }).catch(res => {
         this.$emit("toast", res.msg)
         this.loadingSubscribes = false

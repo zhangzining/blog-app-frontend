@@ -72,9 +72,11 @@ export function myDateFormat(i){
   let str = i.split(' ')
   let now = new Date();
   let ii = new Date(i);
-  if (now.getDate() === ii.getDate()){
+  if (now.getFullYear() === ii.getFullYear()+1){
+    return '去年 '+i.substring(5,19)
+  }else if (now.getDate() === ii.getDate()){
     return '今天 '+str[1]
-  }else if (now.getDate() === ii.getDate()-1){
+  }else if (now.getDate() === ii.getDate()+1){
     return '昨天 '+str[1]
   }else{
     return i
@@ -104,9 +106,14 @@ export const rules = {
   }
 }
 
-export function printMsg(msg){
+export function printMsg(msg,context){
+  let str = 'logging'
+  if (context) {
+    str = context.$options.__file
+  }
   if (debugMode){
     console.log(msg)
+    console.log("=====^ "+str+" ^=====")
   }
 }
 

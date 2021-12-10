@@ -97,11 +97,11 @@ export default {
   },
   methods:{
     setImage: function (output) {
-      printMsg(output)
+      printMsg(output,this)
       if (output.info.orgHeight<output.info.newHeight){
         let oHeight = output.info.orgHeight
         let oWidth = output.info.orgWidth
-        printMsg(`压缩图片： orgheight:${oHeight} orgWidth:${oWidth}`)
+        printMsg(`压缩图片： orgheight:${oHeight} orgWidth:${oWidth}`,this)
         //压缩回原大小
         let canvas = document.createElement("canvas")
         let context = canvas.getContext("2d")
@@ -109,18 +109,18 @@ export default {
         img.onload= ()=>{
           canvas.width = oWidth
           canvas.height = oHeight
-          printMsg(`压缩中： orgheight:${oHeight} orgWidth:${oWidth}`)
+          printMsg(`压缩中： orgheight:${oHeight} orgWidth:${oWidth}`,this)
           context.clearRect(0,0,oWidth,oHeight)
           context.drawImage(img,0,0,oWidth,oHeight)
           output.dataUrl = canvas.toDataURL("image/jpeg",0.9)
           output.info.newHeight = oHeight
           output.info.newWidth = oWidth
-          printMsg(output)
+          printMsg(output,this)
           this.imageShow.push(output.dataUrl)
         }
         img.src=output.dataUrl
       }else{
-        printMsg(output)
+        printMsg(output,this)
         this.imageShow.push(output.dataUrl)
       }
     },

@@ -20,13 +20,15 @@
             </div>
           </v-col>
           <v-col cols="3" class="text-right pr-0">
-            <v-btn icon to="/messages" class="mr-n3">
+            <v-btn icon to="/messages" class="ml-n3">
               <v-badge
                   color="red"
-                  dot
-                  :value="5"
+                  :value="unreadMessageCount"
+                  :content="unreadMessageCount"
+                  offset-x="10"
+                  offset-y="10"
               >
-                <v-icon>mdi-message-text-outline</v-icon>
+                <v-icon >mdi-message-text-outline</v-icon>
               </v-badge>
             </v-btn>
           </v-col>
@@ -127,18 +129,8 @@ export default {
     articleCount:'',
     subscribeCount:'',
     subscriberCount:'',
-
+    unreadMessageCount:0,
   }),
-  mounted() {
-    this.scores = this.$store.getters.getScores;
-    if (this.scores){
-      this.scores = this.scores.map(a=>a.split(":")[1])
-    }
-    this.description = this.$store.state.description
-    this.nickname = this.$store.state.nickname
-    this.avatar = this.$store.getters.getAvatar
-    this.getUserInfo()
-  },
   methods:{
     myNumberFormat,
     showImage(src,raw=false){
@@ -163,7 +155,30 @@ export default {
         this.$emit('toast',res.msg)
       })
     },
-  }
+    getUnreadCount(){
+      let data = {
+        toUid: this.$store.state.uid
+      }
+      this.$http.post('message/listUnreadMessageCount',data).then(res => {
+        if (res.data){
+          this.unreadMessageCount = parseInt(res.data)
+        }
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    }
+  },
+  mounted() {
+    this.scores = this.$store.getters.getScores;
+    if (this.scores){
+      this.scores = this.scores.map(a=>a.split(":")[1])
+    }
+    this.description = this.$store.state.description
+    this.nickname = this.$store.state.nickname
+    this.avatar = this.$store.getters.getAvatar
+    this.getUserInfo()
+    this.getUnreadCount()
+  },
 }
 </script>
 

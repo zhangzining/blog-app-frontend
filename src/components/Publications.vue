@@ -91,9 +91,7 @@ export default {
       this.$http.post('article/listUserArticle', data).then(res => {
         this.reviews = res.data || []
         this.loadingReviews = false
-        if (res.total===this.reviews.length){
-          this.hasMoreReviews = false
-        }
+        this.hasMoreReviews = ! (res.total===this.reviews.length)
       }).catch(res => {
         this.$emit("toast", res.msg)
         this.loadingArticles = false
@@ -110,9 +108,7 @@ export default {
       this.$http.post('article/listUserArticle', data).then(res => {
         this.articles = res.data || []
         this.loadingArticles = false
-        if (res.total===this.articles.length){
-          this.hasMoreArticles = false
-        }
+        this.hasMoreArticles = ! (res.total===this.articles.length)
       }).catch(res => {
         this.$emit("toast", res.msg)
         this.loadingArticles = false

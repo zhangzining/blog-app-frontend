@@ -264,7 +264,7 @@ export default {
           a.pictures = a.pictureList
           return a
         }).filter(a=>a.pid!==this.form.pid)
-        printMsg(this.cps)
+        printMsg(this.cps,this)
       }).catch(res => {
         this.$emit("toast",res.msg)
       })
@@ -283,10 +283,10 @@ export default {
           res.data.forSkin = res.data.forSkin.split(",")
         }
         this.searchSkinType = res.data.forSkin
-        printMsg(this.skinTypes.filter(a=>res.data.forSkin.indexOf(a.value)!==-1))
+        printMsg(this.skinTypes.filter(a=>res.data.forSkin.indexOf(a.value)!==-1),this)
         res.data.forSkin = this.skinTypes.filter(a=>res.data.forSkin.indexOf(a.value)!==-1)
         res.data.forSkin = res.data.forSkin.map(a=>a.valueName).join(' ')
-        printMsg(res.data.forSkin)
+        printMsg(res.data.forSkin,this)
         simpleCopy(res.data,this.form)
         this.form.avgScore = parseFloat(res.data.avgScore)
         this.favourite = res.data.favourite

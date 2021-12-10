@@ -15,7 +15,7 @@
             </v-btn>
           </v-col>
           <v-col cols="10" class="">
-            <v-chip color="white" class="full-width mt-2" to="/search">
+            <v-chip color="white" class="full-width mt-2" to="/home/discover" replace>
               <v-icon size="20">mdi-magnify</v-icon>
               &nbsp;搜索
             </v-chip>
@@ -24,8 +24,10 @@
             <v-btn icon to="/messages" class="ml-n2">
               <v-badge
                   color="red"
-                  dot
-                  :value="5"
+                  :value="unreadMessageCount"
+                  :content="unreadMessageCount"
+                  offset-x="10"
+                  offset-y="10"
               >
                 <v-icon color="white" >mdi-message-text-outline</v-icon>
               </v-badge>
@@ -140,11 +142,29 @@ export default {
       'red',
       'orange',
     ],
+    unreadMessageCount:0
   }),
+  methods:{
+    getUnreadCount(){
+      let data = {
+        toUid: this.$store.state.uid
+      }
+      this.$http.post('message/listUnreadMessageCount',data).then(res => {
+        if (res.data){
+          this.unreadMessageCount = parseInt(res.data)
+        }
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    }
+  },
+
   beforeMount() {
-    printMsg(this.$route)
+    printMsg(this.$route,this)
     if (this.$route.query.redirect){
       this.$router.push(this.$route.query.redirect)
+    }else{
+      this.getUnreadCount()
     }
   }
 }
