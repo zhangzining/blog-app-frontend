@@ -96,7 +96,6 @@ export default {
     chips: [],
     rules:rules,
     contentCounter:0,
-    imgBaseUrl: '',
     content: '',
     form:{
       title:'',

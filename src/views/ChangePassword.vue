@@ -131,9 +131,6 @@ export default {
       })
     }
   },
-  mounted() {
-    simpleCopy(this.$store.state, this.data)
-  }
 }
 </script>
 

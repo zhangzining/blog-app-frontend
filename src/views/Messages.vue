@@ -34,8 +34,8 @@
                 <v-list-item dense>
                   <v-list-item-title @click="readAllMessage">已读全部</v-list-item-title>
                 </v-list-item>
-                <v-list-item dense disabled>
-                  <v-list-item-title class="red--text" disabled>删除全部</v-list-item-title>
+                <v-list-item dense >
+                  <v-list-item-title class="red--text" @click="deleteAllMessage">删除全部</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -56,7 +56,7 @@
               <v-badge
                   color="red"
                   dot
-                  :value="item.status===1"
+                  :value="item.readStatus===1"
               >
                 {{item.title}}
               </v-badge>
@@ -69,6 +69,7 @@
         </v-col>
 
       </v-row>
+      <v-card-subtitle v-if="!(messages.length||loadingMessages)" class="text-center">没有消息哦</v-card-subtitle>
       <load-more :loading="loadingMessages" v-if="hasMoreMessage" @onLoadMore="loadMoreMessages"></load-more>
     </v-container>
   </v-main>
@@ -104,7 +105,7 @@ export default {
         row:(this.messagePage.page+=1)*this.messagePage.row
       }
       this.$http.post('message/listMessages',data).then(res => {
-        this.messages = res.data
+        this.messages = res.data || []
         if(this.messages){
           this.messages.map(a=>a.content = b64_to_utf8(a.content))
         }
@@ -130,11 +131,24 @@ export default {
         toUid: this.$store.state.uid,
       }
       this.$http.post('message/readAllMessage',data).then(res => {
+        this.loadMoreMessages()
         this.$emit("toast", "已读全部成功")
       }).catch(res => {
         this.$emit("toast", res.msg)
       })
-    }
+    },
+    deleteAllMessage(){
+      let data ={
+        toUid: this.$store.state.uid,
+      }
+      this.$http.post('message/deleteAllMessage',data).then(res => {
+        this.loadMoreMessages()
+        this.$emit("toast", "删除全部成功")
+      }).catch(res => {
+        this.$emit("toast", res.msg)
+      })
+    },
+
   }
 }
 </script>

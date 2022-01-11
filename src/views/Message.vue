@@ -78,7 +78,7 @@ export default {
       title:'',
       content:'',
       createTime:'',
-      status:0,
+      readStatus:0,
     },
     fromUser:{}
   }),
@@ -111,7 +111,7 @@ export default {
         this.message.content = b64_to_utf8(this.message.content)
         this.getUserInfo(this.message.fromUid)
         // 未读 发送已读状态
-        if (this.message.status === 1){
+        if (this.message.readStatus === 1){
           let data2 = {
             midList:[this.mid],
             receiverUid:this.$store.state.uid

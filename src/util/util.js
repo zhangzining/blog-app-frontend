@@ -106,14 +106,14 @@ export const rules = {
   }
 }
 
-export function printMsg(msg,context){
-  let str = 'logging'
+export function printMsg(msg,context,tip){
+  let name = 'logging'
   if (context) {
-    str = context.$options.__file
+    name = context.$options.name
   }
   if (debugMode){
     console.log(msg)
-    console.log("=====^ "+str+" ^=====")
+    console.log(`=====^ ${tip?tip+',':""} ${name} ^=====`)
   }
 }
 
