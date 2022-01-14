@@ -22,20 +22,20 @@
             <v-toolbar flat color="secondary">
               <v-toolbar-title>系统消息管理</v-toolbar-title>
               <v-spacer></v-spacer>
-              <!--              <v-text-field height="20"-->
-              <!--                            dense-->
-              <!--                            class="mt-7"-->
-              <!--                            v-model="searchMessage"-->
-              <!--                            outlined-->
-              <!--                            label="消息标题"-->
-              <!--                            @keypress.enter.stop="doSearchMessage"-->
-              <!--              >-->
-              <!--                <template v-slot:append>-->
-              <!--                  <v-icon @click="doSearchMessage">-->
-              <!--                    mdi-magnify-->
-              <!--                  </v-icon>-->
-              <!--                </template>-->
-              <!--              </v-text-field>-->
+                <v-text-field height="20"
+                              dense
+                              class="mt-7"
+                              v-model="searchMessage"
+                              outlined
+                              label="消息标题"
+                              @keypress.enter.stop="doSearchMessage"
+                >
+                  <template v-slot:append>
+                    <v-icon @click="doSearchMessage">
+                      mdi-magnify
+                    </v-icon>
+                  </template>
+                </v-text-field>
               <v-tooltip bottom>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
@@ -110,7 +110,7 @@
           </template>
           <template v-slot:expanded-item="{ headers, item }">
             <!--            子菜单 表格-->
-            <td :colspan="headers.length" class="pa-0" v-html="item.content">
+            <td :colspan="headers.length" class="pa-3" v-html="item.content">
 
             </td>
           </template>
@@ -126,9 +126,21 @@
         <v-card-title>
           添加新消息
         </v-card-title>
+        <v-card-text class="pb-0">
+          <v-text-field height="20"
+                        dense
+                        v-model="formNew.title"
+                        outlined
+                        label="消息标题"
+                        ref="titleNew"
+                        :rules="[rules.required,rules.maxLength(25)]"
+                        counter="25"
+          >
+          </v-text-field>
+        </v-card-text>
         <v-card-text>
           <quill-editor
-              v-model="formNew.content"
+              v-model="contentNew"
               :options="editorOption"
               class="editor"
               ref="myQuillEditor"
@@ -140,8 +152,8 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="grey" class="ml-auto mr-2" dark @click="AddNewMessageDialog = false">取消</v-btn>
-          <v-btn color="secondary" class="mr-2" dark @click="doAddNewMessage(false)">添加</v-btn>
-          <v-btn color="primary" class="mr-2" dark @click="doAddNewMessage()">添加并发布</v-btn>
+          <v-btn color="secondary" class="mr-2" dark @click="doAddNewMessage(false)">仅保存</v-btn>
+          <v-btn color="primary" class="mr-2" dark @click="doAddNewMessage()">保存并发布</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -154,9 +166,21 @@
         <v-card-title>
           修改消息
         </v-card-title>
+        <v-card-text class="pb-0">
+          <v-text-field height="20"
+                        dense
+                        v-model="formEdit.title"
+                        outlined
+                        label="消息标题"
+                        ref="titleEdit"
+                        :rules="[rules.required,rules.maxLength(25)]"
+                        counter="25"
+          >
+          </v-text-field>
+        </v-card-text>
         <v-card-text>
           <quill-editor
-              v-model="formEdit.content"
+              v-model="contentEdit"
               :options="editorOption"
               class="editor"
               ref="myQuillEditor2"
@@ -168,7 +192,7 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="grey" class="ml-auto mr-2" dark @click="EditMessageDialog = false">取消</v-btn>
-          <v-btn color="secondary" class="mr-2" dark @click="doSaveMessage(false)">保存</v-btn>
+          <v-btn color="secondary" class="mr-2" dark @click="doSaveMessage(false)">仅保存</v-btn>
           <v-btn color="primary" class="mr-2" dark @click="doSaveMessage()">保存并发布</v-btn>
         </v-card-actions>
       </v-card>
@@ -192,7 +216,7 @@
 </template>
 
 <script>
-import {simpleCopy, rules} from "../../util/util";
+import {simpleCopy, rules,myDateFormat} from "../../util/util";
 import {baseUrl, imgPrefixUrl} from "../../myConfig";
 import {Quill} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
@@ -213,6 +237,7 @@ export default {
     headers: [
       {text: '消息ID', value: 'mid', align: 'center', sortable: false},
       {text: '发布者', value: 'fromName', align: 'center', sortable: false},
+      {text: '标题', value: 'title', align: 'center', sortable: false},
       {text: '内容', value: 'subContent', align: 'center', sortable: false},
       {text: '创建时间', value: 'createTime', align: 'center', sortable: false},
       {text: '操作', value: 'actions', align: 'center', sortable: false,},
@@ -228,7 +253,7 @@ export default {
     },
 
     formNew: {
-      title: '管理员信息',
+      title: '',
       content: '',
       type: 'type_admin',
       fromUid: '',
@@ -236,8 +261,12 @@ export default {
     },
     formEdit:{
       content: '',
+      title: '',
       mid:'',
     },
+
+    contentNew:'',
+    contentEdit:'',
 
     contentCounter: 0,
     content: '',
@@ -293,6 +322,7 @@ export default {
   },
   methods: {
     processContent(content) {
+      printMsg(content,this,"处理前传入")
       if (this.contentCounter > 300) {
         this.$emit('toast', '文章内容太长啦')
         return
@@ -318,14 +348,16 @@ export default {
         toUid: "ALL",
         page: page,
         row: itemsPerPage,
-        sideStatus:'3'
+        sideStatus:'3',
+        title:this.searchMessage
       }
       this.$http.post('message/listMessages', data).then(res => {
         this.sysMessages = res.data || []
         this.sysMessages.map(item => {
           if (item.content) {
             item.content = b64_to_utf8(item.content)
-            item.subContent = item.content.substring(0,20)+'......'
+            item.subContent = item.content.substring(0,10)+'......'
+            item.createTime = myDateFormat(item.createTime)
           }
         })
 
@@ -344,6 +376,7 @@ export default {
     },
     openEditMessage(item) {
       simpleCopy(item, this.formEdit)
+      this.contentEdit = item.content
       this.EditMessageDialog = true
     },
 
@@ -361,11 +394,14 @@ export default {
       })
     },
     doAddNewMessage(commit = true) {
-      this.formNew.content = this.processContent(this.formNew.content)
-      printMsg(this.formNew.content, this, '编码后的内容')
+      if(!this.$refs['titleNew'].validate(true)) return
+
+      let content = this.processContent(this.contentNew)
+      printMsg(content, this, '编码后的内容')
 
       if (!commit) this.formNew.status = 3
       let data = this.formNew
+      data.content = content
       this.$http.post('message/addMessage', data).then(res => {
         this.$emit('toast', '新增成功')
         this.AddNewMessageDialog = false
@@ -376,11 +412,14 @@ export default {
       })
     },
     doSaveMessage(commit = true) {
-      this.formEdit.content = this.processContent(this.formEdit.content)
-      printMsg(this.formEdit.content, this, '编码后的内容')
+      if(!this.$refs['titleEdit'].validate(true)) return
+
+      let content = this.processContent(this.contentEdit)
+      printMsg(content, this, '编码后的内容')
 
       if (!commit) this.formEdit.status = 3
       let data = this.formEdit
+      data.content = content
       this.$http.post('message/updateMessage', data).then(res => {
         this.$emit('toast', '修改成功')
         this.EditMessageDialog = false
