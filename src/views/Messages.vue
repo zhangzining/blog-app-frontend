@@ -52,7 +52,7 @@
         <v-col cols="12" @click="$router.push(`/message/${item.mid}`)">
           <v-card>
 
-            <v-card-title class="text-body-1 mb-2">
+            <v-card-title class="text-body-1 mb-2 ">
               <v-badge
                   color="red"
                   dot
@@ -62,7 +62,7 @@
               </v-badge>
             </v-card-title>
 
-            <v-card-subtitle style="height: 3rem;text-overflow: ellipsis" class="overflow-hidden" v-html="preProcessContent(item.content)">
+            <v-card-subtitle style="height:2rem;" class="overflow-hidden text-truncate" v-text="pureText(preProcessContent(item.content))">
 
             </v-card-subtitle>
           </v-card>
@@ -120,11 +120,19 @@ export default {
       let reg = /<a href="(.*?)".*?>(.*?)<\/a>/
       let res = reg.exec(str)
       if (res){
-        printMsg(reg.exec(str),this)
+        printMsg(reg.exec(str),this,'匹配到的地址')
         str = str.replace(res[0],`<a href="${res[1]}">${res[2]}</a>`)
-        printMsg(str,this)
+        printMsg(str,this,'匹配完成的地址')
       }
       return str
+    },
+    pureText(str){
+      let div = document.createElement("div")
+      div.innerHTML = str
+      // printMsg(div.textContent,this,'文本内容textContent')
+      printMsg(div.innerText,this,'文本内容innerText')
+
+      return div.innerText
     },
     readAllMessage(){
       let data ={
