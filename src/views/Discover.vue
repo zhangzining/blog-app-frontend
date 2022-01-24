@@ -46,7 +46,23 @@
 
               <v-list-item-content>
                 <v-list-item-title>{{ li.title }}</v-list-item-title>
-                <v-list-item-subtitle>{{ li.brandName }} {{li.favouriteCount}}次收藏</v-list-item-subtitle>
+                <v-list-item-subtitle>
+                  <div>
+                  {{ li.brandName }} {{li.favouriteCount}}次收藏
+                  </div>
+                  <v-rating
+                      class="d-inline"
+                      readonly
+                      background-color="yellow accent-4"
+                      color="yellow accent-4"
+                      dense
+                      half-increments
+                      hover
+                      :value="parseFloat(li.avgScore)"
+                      size="15">
+                  </v-rating>
+                  <div class="text-caption d-inline ml-2 mt-1">{{parseFloat(li.avgScore)}}</div>
+                </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
           </v-list>

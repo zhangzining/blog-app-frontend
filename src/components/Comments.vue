@@ -327,6 +327,7 @@ export default {
       let data = {cid:comment.cid}
       this.$http.post('comment/deleteComment', data).then(res => {
         this.loadComments()
+        this.$emit('toast','删除评论')
       }).catch(res => {
         this.$emit('toast', res.msg)
       })
