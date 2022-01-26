@@ -74,10 +74,10 @@
                 </v-btn>
               </template>
               <v-list dense>
-                <v-list-item dense>
-                  <v-list-item-title>举报</v-list-item-title>
+                <v-list-item dense @click="doGoReport(item.cid)">
+                  <v-list-item-title>投诉</v-list-item-title>
                 </v-list-item>
-                <v-list-item v-if="item.uid===$store.state.uid" dense @click.stop="deleteComment(item)">
+                <v-list-item v-if="item.uid===$store.state.uid" dense @click="deleteComment(item)">
                   <v-list-item-title>删除</v-list-item-title>
                 </v-list-item>
               </v-list>
@@ -111,7 +111,7 @@
                 :height="picScale"
                 class="d-inline-block ma-1"
                 :key="i"
-                @click.stop="showImage(pic,false)"
+                @click="showImage(pic,false)"
             ></v-img>
           </v-col>
 
@@ -130,6 +130,7 @@
     <v-card-subtitle class="text-center pt-0" v-if="comments.length===0">来写一条评论吧~</v-card-subtitle>
     <loading :msg="committingMsg" v-if="committing"></loading>
     <show-big-image :src="bigImgSrc" :show="showBigImg" @dismiss="showBigImg = false"></show-big-image>
+    <new-report :show="isShowNewReport" :id="newReportId" type="article" @dismiss="isShowNewReport=false" @toast="$emit('toast', $event)"></new-report>
   </v-container>
 </template>
 
@@ -138,12 +139,13 @@ import Loading from "./Loading";
 import MyImageUpload from "./MyImageUpload";
 import LoadMore from "./LoadMore";
 import ShowBigImage from "./ShowBigImage";
+import NewReport from "./NewReport";
 import {printMsg, rules, utf8_to_b64, b64_to_utf8, myDateFormat} from "../util/util";
 import {baseUrl, imageSize, imgPrefixUrl} from "../myConfig";
 
 export default {
   name: "Comments",
-  components: {Loading, MyImageUpload, LoadMore, ShowBigImage},
+  components: {NewReport, Loading, MyImageUpload, LoadMore, ShowBigImage},
   props:{
     showAddComment:{
       default:false,
@@ -192,6 +194,8 @@ export default {
 
     picScale: 95,
 
+    isShowNewReport:false,
+    newReportId:'',
   }),
   methods: {
     showImage(src,raw=false){
@@ -327,10 +331,14 @@ export default {
       let data = {cid:comment.cid}
       this.$http.post('comment/deleteComment', data).then(res => {
         this.loadComments()
-        this.$emit('toast','删除评论')
+        this.$emit('toast','删除评论成功')
       }).catch(res => {
         this.$emit('toast', res.msg)
       })
+    },
+    doGoReport(cid){
+      this.isShowNewReport=true
+      this.newReportId = cid
     }
   },
   computed: {},

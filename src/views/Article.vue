@@ -62,8 +62,8 @@
                 </v-btn>
               </template>
               <v-list dense>
-                <v-list-item dense>
-                  <v-list-item-title>举报</v-list-item-title>
+                <v-list-item dense @click="doGoReport">
+                  <v-list-item-title>投诉</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -188,6 +188,7 @@
     </v-bottom-navigation>
 
     <show-big-image :show="imgOverlay" @dismiss="imgOverlay=false" :src="imgSrc"></show-big-image>
+    <new-report :show="isShowNewReport" :id="$route.params.aid" type="article" @dismiss="isShowNewReport=false" @toast="$emit('toast',$event)"></new-report>
   </v-main>
 </template>
 
@@ -196,10 +197,11 @@ import ShowBigImage from "../components/ShowBigImage";
 import Comments from "../components/Comments";
 import {baseUrl, imgPrefixUrl, imageSize} from "../myConfig";
 import {printMsg, b64_to_utf8, myDateFormat, utf8_to_b64, rules, simpleCopy} from "../util/util";
+import NewReport from "../components/NewReport";
 
 export default {
   name: "Article",
-  components: { ShowBigImage,Comments},
+  components: {NewReport, ShowBigImage,Comments},
   data: () => ({
     form: {
       aid: '',
@@ -227,7 +229,10 @@ export default {
 
     production:{
       pictures:[]
-    }
+    },
+
+    isShowNewReport:false,
+
   }),
   methods: {
 
@@ -366,6 +371,9 @@ export default {
       }).catch(res => {
         this.$emit("toast",res.msg)
       })
+    },
+    doGoReport(){
+      this.isShowNewReport=true
     }
   },
   //监控pid变化手动更新页面内容

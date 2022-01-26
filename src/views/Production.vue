@@ -154,6 +154,7 @@
         @closeAddComment="showAddComment=false"
         :comment-type="'production'"
         :id="$route.params.pid"
+        @toast="$emit('toast',$event)"
     ></comments>
 <!--    收藏和添加评论按钮-->
     <v-bottom-navigation
@@ -336,10 +337,8 @@ export default {
       })
     },
   },
-  mounted() {
-    this.getKeyValues('skinType', 'skinTypes')
-  },
   beforeMount() {
+    this.getKeyValues('skinType', 'skinTypes')
     this.form.pid = this.$route.params.pid
     this.getProductions()
   },

@@ -52,6 +52,7 @@ const routes = [
       {path: 'editProduction', component: () => import('../views/admin/EditProduction.vue'),meta: {auth: true}},
       {path: 'constantManage', component: () => import('../views/admin/ConstantManage.vue'),meta: {auth: true}},
       {path: 'systemMessageManage', component: () => import('../views/admin/SystemMessageManage.vue'),meta: {auth: true}},
+      {path: 'userReportManage', component: () => import('../views/admin/UserReportManage.vue'),meta: {auth: true}},
 
       {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
     ]
