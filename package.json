@@ -4,14 +4,14 @@
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build"
+    "build": "vue-cli-service build",
+    "report": "vue-cli-service build --report"
   },
   "dependencies": {
     "axios": "^0.21.1",
     "core-js": "^3.6.5",
     "cropperjs": "^1.5.12",
     "qs": "^6.10.1",
-    "quill-image-resize-module": "^3.0.0",
     "vue": "^2.6.11",
     "vue-image-upload-resize": "^2.3.0",
     "vue-quill-editor": "^3.0.6",
@@ -24,12 +24,10 @@
     "@vue/cli-plugin-router": "~4.5.0",
     "@vue/cli-plugin-vuex": "~4.5.0",
     "@vue/cli-service": "~4.5.0",
-    "quill-image-extend-module": "^1.1.2",
     "quill-image-super-solution-module": "^2.0.0",
     "sass": "~1.32.0",
     "sass-loader": "^10.0.0",
     "vue-cli-plugin-vuetify": "~2.4.1",
-    "vue-template-compiler": "^2.6.11",
-    "vuetify-loader": "^1.7.0"
+    "vue-template-compiler": "^2.6.11"
   }
 }

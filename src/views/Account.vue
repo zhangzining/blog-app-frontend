@@ -209,7 +209,6 @@
 import {baseUrl, imageSize, imgPrefixUrl} from "../myConfig"
 import {printMsg, rules, simpleCopy} from "../util/util";
 import Cropper from "cropperjs"
-import 'cropperjs/dist/cropper.css'
 import ImageUploader from 'vue-image-upload-resize'
 
 export default {

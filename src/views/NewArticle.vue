@@ -84,7 +84,7 @@
 
 <script>
 import {baseUrl, imgPrefixUrl} from "../myConfig";
-import {Quill} from "vue-quill-editor";
+import {Quill,quillEditor} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
 import {printMsg, rules,utf8_to_b64} from "../util/util";
 
@@ -92,6 +92,7 @@ Quill.register("modules/ImageExtend", ImageExtend);
 
 export default {
   name: "newArticle",
+  components:{quillEditor},
   data: () => ({
     chips: [],
     rules:rules,
