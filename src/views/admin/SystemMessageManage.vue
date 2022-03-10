@@ -216,16 +216,16 @@
 </template>
 
 <script>
-import {simpleCopy, rules,myDateFormat} from "../../util/util";
 import {baseUrl, imgPrefixUrl} from "../../myConfig";
-import {Quill} from "vue-quill-editor";
+import {Quill,quillEditor} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
-import {printMsg, utf8_to_b64, b64_to_utf8} from "../../util/util";
+import {printMsg, rules,utf8_to_b64,simpleCopy,myDateFormat,b64_to_utf8} from "../../util/util";
 
 Quill.register("modules/ImageExtend", ImageExtend);
 
 export default {
   name: "SystemMessageManage",
+  components:{quillEditor},
   data: () => ({
     rules: rules,
     AddNewMessageDialog: false,

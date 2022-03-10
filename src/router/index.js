@@ -53,6 +53,10 @@ const routes = [
       {path: 'constantManage', component: () => import('../views/admin/ConstantManage.vue'),meta: {auth: true}},
       {path: 'systemMessageManage', component: () => import('../views/admin/SystemMessageManage.vue'),meta: {auth: true}},
       {path: 'userReportManage', component: () => import('../views/admin/UserReportManage.vue'),meta: {auth: true}},
+      {path: 'paperManage', component: () => import('../views/admin/PaperManage.vue'),meta: {auth: true}},
+      {path: 'newPaper', component: () => import('../views/admin/NewPaper.vue'),meta: {auth: true}},
+      {path: 'editPaper', component: () => import('../views/admin/EditPaper.vue'),meta: {auth: true}},
+      {path: 'detailPaper', component: () => import('../views/admin/DetailPaper.vue'),meta: {auth: true}},
 
       {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
     ]
