@@ -94,35 +94,7 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list-group>
-            <v-list-group prepend-icon="mdi-information-outline">
-              <template v-slot:activator>
-                <v-list-item-content>
-                  <v-list-item-title>关于妆典</v-list-item-title>
-                </v-list-item-content>
-              </template>
 
-              <v-list-item>
-                <v-list-item-content>
-                  <v-container>
-                  <v-row justify="center" >
-                    <v-col cols="auto">
-                      <v-card-title class="py-0">妆典APP</v-card-title>
-                    </v-col>
-                  </v-row>
-                  <v-row justify="center"  class="py-0 mt-0">
-                    <v-col cols="auto"  class="py-0">
-                      <img src="../assets/index-logo.png" width="102" height="102">
-                    </v-col>
-                  </v-row>
-                    <v-row justify="center"  class="py-0 mt-0">
-                      <v-col cols="auto"  class="py-0">
-                        copyright&copy;ZhangYanwen
-                      </v-col>
-                    </v-row>
-                  </v-container>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list-group>
           </v-list>
         </v-col>
       </v-row>

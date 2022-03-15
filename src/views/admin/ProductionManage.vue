@@ -22,7 +22,8 @@
               <template v-slot:extension>
 <!--                搜索条件表单-->
                 <v-row class="mt-1">
-                  <v-col cols="3">
+
+                  <v-col cols="3" offset="3">
                     <v-select height="20"
                               dense
                               clearable
@@ -39,27 +40,11 @@
                               dense
                               clearable
                               outlined
-                              label="产品类型"
+                              label="商品类型"
                               v-model="searchType"
                               :items="types"
                               item-text="valueName"
                               item-value="value"
-                    ></v-select>
-                  </v-col>
-                  <v-col cols="3">
-                    <v-select height="20"
-                              dense
-                              clearable
-                              outlined
-                              chips
-                              label="产品适合肤质"
-                              v-model="searchSkinType"
-                              multiple
-                              :items="skinTypes"
-                              item-text="valueName"
-                              item-value="value"
-                              hint="默认适合所有肤质"
-                              @change="updateSkinType"
                     ></v-select>
                   </v-col>
                   <v-col cols="3">
@@ -68,7 +53,7 @@
                                   dense
                                   v-model="searchProduction"
                                   outlined
-                                  label="产品名称"
+                                  label="商品名称"
                                   @keypress.enter.stop="getProductions"
                     >
                       <template v-slot:append-outer>
@@ -80,7 +65,7 @@
                   </v-col>
                 </v-row>
               </template>
-              <v-toolbar-title>产品管理</v-toolbar-title>
+              <v-toolbar-title>商品管理</v-toolbar-title>
               <v-spacer></v-spacer>
 
               <v-btn icon @click="gotoNewProduction">
@@ -125,7 +110,7 @@
     >
 
     </show-big-image>
-    <!--    删除产品信息-->
+    <!--    删除商品信息-->
     <v-dialog
         v-model="DelDialog"
         max-width="800px"
@@ -159,15 +144,13 @@ export default {
     searchProduction: '',
     searchBrand: '',
     searchType: '',
-    searchSkinType: [],
     headers: [
-      {text: '产品名称', value: 'title', align: 'center', sortable: false},
+      {text: '商品名称', value: 'title', align: 'center', sortable: false},
       {text: '品牌', value: 'brandName', align: 'center', sortable: false},
-      {text: '产品类型', value: 'type', align: 'center', sortable: false},
-      {text: '产品规格', value: 'size', align: 'center', sortable: false,},
-      {text: '产品参考价格', value: 'price', align: 'center', sortable: false,},
-      {text: '产品主要功效', value: 'usage', align: 'center', sortable: false,},
-      {text: '产品适合肤质', value: 'forSkin', align: 'center', sortable: false,},
+      {text: '商品类型', value: 'type', align: 'center', sortable: false},
+      {text: '商品规格', value: 'size', align: 'center', sortable: false,},
+      {text: '商品参考价格', value: 'price', align: 'center', sortable: false,},
+      {text: '商品主要描述', value: 'usage', align: 'center', sortable: false,},
       {text: '创建时间', value: 'createTime', align: 'center', sortable: false,},
       {text: '操作', value: 'actions', align: 'center', sortable: false,},
       {text: '', value: 'data-table-expand', align: 'center', sortable: false,},
@@ -180,7 +163,6 @@ export default {
     options: {},
     total: 0,
     loading: false,
-    skinTypes: [],
     types: [],
     brands: [],
     picScale: 95,
@@ -199,14 +181,13 @@ export default {
   methods: {
     simpleCopy,
     gotoNewProduction() {
-      this.$emit('newTab', {title: '新建产品', route: '/admin/newProduction'})
+      this.$emit('newTab', {title: '新建商品', route: '/admin/newProduction'})
     },
     getProductions() {
       this.loading = true
       const {sortBy, sortDesc, page, itemsPerPage} = this.options
       let data = {
         title: this.searchProduction,
-        fitSkins: this.searchSkinType,
         type: this.searchType,
         brand: this.searchBrand,
         page: page,
@@ -231,9 +212,6 @@ export default {
         this[store] = []
       })
     },
-    updateSkinType() {
-      this.searchSkinType = this.skinTypes.map(a => a.value).filter(a => this.searchSkinType.indexOf(a) !== -1)
-    },
     showImg:function (img){
       this.showBigImg = true
       this.imgSrc = img
@@ -246,7 +224,7 @@ export default {
       }
     },
     goEditProduction(item){
-      this.$emit('newTab', {title: '修改产品', route: '/admin/editProduction?pid='+item.pid})
+      this.$emit('newTab', {title: '修改商品', route: '/admin/editProduction?pid='+item.pid})
     },
     delProduction(){
       let data = this.formDel
@@ -263,7 +241,6 @@ export default {
   },
   mounted() {
     this.getProductions()
-    this.getKeyValues('skinType', 'skinTypes')
     this.getKeyValues('productionType', 'types')
     this.getKeyValues('productionBrand', 'brands')
   },

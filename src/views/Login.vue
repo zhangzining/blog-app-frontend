@@ -13,13 +13,6 @@
           <v-tab key="0">
             密码登录
           </v-tab>
-          <v-divider
-              class="mx-2"
-              vertical
-          ></v-divider>
-          <v-tab key="1">
-            验证码登录
-          </v-tab>
           <v-spacer></v-spacer>
         </v-tabs>
       </template>
@@ -30,15 +23,13 @@
         <v-card flat class="mt-10">
           <!--选择手机或者邮箱登录-->
           <v-card-subtitle class="py-0">
-            <v-icon>mdi-cellphone</v-icon>
-            /
-            <v-icon size="26">mdi-email-outline</v-icon>
+            <v-icon>mdi-account-circle</v-icon>
           </v-card-subtitle>
           <v-card-text class="pb-1">
             <v-text-field class="py-0"
                           ref="username0"
-                          :rules="[rules.required]"
-                          placeholder="请输入手机号或者邮箱账号"
+                          :rules="[rules.required,rules.maxLength(15)]"
+                          placeholder="请输入用户名"
                           v-model="loginData[0].username"
             ></v-text-field>
           </v-card-text>
@@ -51,7 +42,7 @@
           <v-card-text class="pb-1">
             <v-text-field class="py-0"
                           ref="password0"
-                          :rules="[rules.required]"
+                          :rules="[rules.required,rules.maxLength(12)]"
                           placeholder="请输入密码"
                           v-model="loginData[0].password"
                           :type="loginForms[0].confirmEye?'input':'password'"
@@ -98,84 +89,6 @@
           </v-col>
 
         </v-row>
-      </v-tab-item>
-      <!--tab item 2-->
-      <v-tab-item key="1">
-        <v-card flat>
-          <v-card flat class="mt-10">
-
-            <v-card-subtitle class="py-0">
-              <v-icon>mdi-cellphone</v-icon>
-            </v-card-subtitle>
-            <v-card-text class="pb-1">
-              <v-text-field class="py-0"
-                            ref="username1"
-                            :rules="[rules.required,rules.phone]"
-                            placeholder="请输入手机号"
-                            v-model="loginData[1].username"
-                            @blur="loginForms[1].loginPhoneOK=rules.phone(loginData[1].username)===true"
-              ></v-text-field>
-            </v-card-text>
-
-            <v-card-subtitle class="py-0">
-              <v-icon>mdi-shield-lock-outline</v-icon>
-            </v-card-subtitle>
-            <v-card-text class="pb-1">
-              <v-text-field class="py-0"
-                            ref="verifyCode1"
-                            :rules="[rules.required,rules.verifyCode]"
-                            placeholder="请输入验证码"
-                            v-model="loginData[1].verifyCode"
-              >
-                <template v-slot:append>
-                  <v-chip small disabled v-if="fetchCode">
-                    <v-progress-circular
-                        size="15"
-                        width="2"
-                        indeterminate
-                    ></v-progress-circular>
-                  </v-chip>
-                  <v-chip small :disabled="!loginForms[1].loginPhoneOK" @click="doGetVerifyCode" v-else>
-                    获取验证码
-                  </v-chip>
-                </template>
-              </v-text-field>
-            </v-card-text>
-            <v-card-text class="mt-0 pt-0">
-              <v-row class="mt-0">
-                <v-col cols="12"  class="py-0">
-                  <v-checkbox class="mt-0 pt-0 mx-auto"
-                              v-model="loginData[1].remember"
-                              color="primary"
-                  >
-                    <template v-slot:label>
-                      <div>
-                        记住我
-                      </div>
-                    </template>
-                  </v-checkbox>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="auto">
-                  <v-chip outlined color="primary" small to="/forget">忘记密码</v-chip>
-                </v-col>
-                <v-col cols="auto" class="ml-auto">
-                  <v-chip outlined color="primary" small to="/register">现在注册</v-chip>
-                </v-col>
-              </v-row>
-
-            </v-card-text>
-          </v-card>
-          <v-row align="center" justify="center" class="mt-15 mb-5">
-            <v-col cols="7">
-              <v-btn color="primary" rounded x-large width="100%" v-if="loginForms[1].posting">
-                <v-progress-circular width="5" size="30" color="white" indeterminate></v-progress-circular>
-              </v-btn>
-              <v-btn color="primary" rounded x-large width="100%" @click="doLogin(1)" v-else>登录</v-btn>
-            </v-col>
-          </v-row>
-        </v-card>
       </v-tab-item>
     </v-tabs-items>
   </v-container>
@@ -257,15 +170,15 @@ export default {
         window.localStorage.setItem("remember", data.remember)
         if (this.$store.getters.isAdmin){
           this.$router.replace('/admin/index')
-          printMsg("admin User",this)
-          return
+        }else{
+          this.$emit('toast',"没有权限")
         }
 
-        if (this.$route.query.redirect) {
-          this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
-        }else{
-          this.$router.replace('/home/index')
-        }
+        // if (this.$route.query.redirect) {
+        //   this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
+        // }else{
+        //   this.$router.replace('/home/index')
+        // }
       }).catch(res=>{
         this.loginForms[index].posting = false
         this.$emit('toast',res.msg)

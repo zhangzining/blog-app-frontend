@@ -3,7 +3,7 @@
     <v-row>
       <v-col>
         <v-toolbar flat color="secondary">
-          <v-toolbar-title>新建产品</v-toolbar-title>
+          <v-toolbar-title>新建商品</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-btn icon @click="submitAdd()">
             <v-icon>mdi-check</v-icon>
@@ -15,7 +15,7 @@
       <v-row>
         <v-col sm="4" cols="12">
           <v-text-field
-              label="产品名称"
+              label="商品名称"
               v-model="form.title"
               :rules="[rules.required,rules.maxLength(40)]"
               :counter="40"
@@ -32,7 +32,7 @@
         </v-col>
         <v-col sm="4" cols="12">
           <v-select
-              label="产品类型"
+              label="商品类型"
               v-model="form.type"
               :items="types"
               item-text="valueName"
@@ -41,7 +41,7 @@
         </v-col>
         <v-col sm="4" cols="12">
           <v-text-field
-              label="产品规格"
+              label="商品规格"
               v-model="form.size"
               :rules="[rules.required,rules.maxLength(30)]"
               :counter="30"
@@ -49,7 +49,7 @@
         </v-col>
         <v-col sm="4" cols="12">
           <v-text-field
-              label="产品参考价格"
+              label="商品参考价格"
               prefix="￥"
               type="number"
               v-model="form.price"
@@ -57,20 +57,8 @@
           ></v-text-field>
         </v-col>
         <v-col sm="4" cols="12">
-          <v-select
-              label="产品适合肤质"
-              v-model="form.forSkin"
-              multiple
-              :items="skinTypes"
-              item-text="valueName"
-              item-value="value"
-              hint="默认适合所有肤质"
-          ></v-select>
-
-        </v-col>
-        <v-col sm="4" cols="12">
           <v-textarea
-              label="产品主要功效"
+              label="商品主要描述"
               v-model="form.usage"
               :rules="[rules.maxLength(50)]"
               :counter="50"
@@ -112,10 +100,8 @@ export default {
       size: '',
       price: '',
       usage: '',
-      forSkin: [],
       pictures: [],
     },
-    skinTypes: [],
     types: [],
     brands: [],
     pictures: [],
@@ -159,17 +145,11 @@ export default {
     doCommit() {
       printMsg("准备提交的数据：",this)
       printMsg(this.form,this)
-      if (this.form.forSkin.length === 0) {
-        this.form.forSkin = this.skinTypes.map(a => a.value)
-      }else{
-        this.form.forSkin = this.skinTypes.map(a => a.value).filter(a=>this.form.forSkin.indexOf(a)!==-1)
-      }
-      this.form.forSkin = this.form.forSkin.join(',')
 
       let data = this.form
       this.$http.post('production/addProduction', data).then(res => {
         this.$emit('toast',"添加成功")
-        this.$emit('closeTab',{title:'新建产品',route:'/admin/newProduction'})
+        this.$emit('closeTab',{title:'新建商品',route:'/admin/newProduction'})
         this.overlay = false
       }).catch(res => {
         this.$emit("toast",res.msg)
@@ -178,7 +158,6 @@ export default {
     }
   },
   mounted() {
-    this.getKeyValues('skinType', 'skinTypes')
     this.getKeyValues('productionType', 'types')
     this.getKeyValues('productionBrand', 'brands')
   }

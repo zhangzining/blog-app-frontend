@@ -6,7 +6,7 @@
         app
     >
       <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
-      <v-toolbar-title>妆典</v-toolbar-title>
+      <v-toolbar-title>乐乐学习通</v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn to="/home/index" replace plain small>
         <template v-slot:default>
@@ -29,7 +29,7 @@
     >
       <v-card flat>
         <v-avatar size="85" color="mt-3 ml-3">
-          <v-img :src="$store.getters.getAvatar"></v-img>
+          <v-img :src="$store.getters.getAvatar" ></v-img>
         </v-avatar>
         <v-card-title v-text="userData.nickname"></v-card-title>
         <v-card-subtitle v-text="getPrivilege"></v-card-subtitle>

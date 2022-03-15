@@ -57,6 +57,9 @@ const routes = [
       {path: 'newPaper', component: () => import('../views/admin/NewPaper.vue'),meta: {auth: true}},
       {path: 'editPaper', component: () => import('../views/admin/EditPaper.vue'),meta: {auth: true}},
       {path: 'detailPaper', component: () => import('../views/admin/DetailPaper.vue'),meta: {auth: true}},
+      {path: 'newArticle', component: () => import('../views/admin/newArticle.vue'),meta: {auth: true}},
+      {path: 'editArticle', component: () => import('../views/admin/EditArticle.vue'),meta: {auth: true}},
+      {path: 'articleManage', component: () => import('../views/admin/ArticleMange.vue'),meta: {auth: true}},
 
       {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
     ]
