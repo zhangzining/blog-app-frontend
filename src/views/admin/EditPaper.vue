@@ -642,6 +642,7 @@ export default {
             item.option3 = ''
             item.option4 = ''
           }
+        item.answers = ""
         }
       return true
     },

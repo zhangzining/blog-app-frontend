@@ -1,14 +1,14 @@
 .main-color{
-    color:#B26AFC;
+    color:#E14242;
 }
 .bg-main-color{
-    background-color: #B26AFC;
+    background-color: #E14242;
 }
 .secondary-color{
-    color:#DCBEFB;
+    color:#FF7575;
 }
 .bg-secondary-color{
-    background-color:#DCBEFB;
+    background-color:#FF7575;
 }
 html,body{
     height: 100%;

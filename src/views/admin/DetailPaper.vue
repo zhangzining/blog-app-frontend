@@ -281,7 +281,8 @@ export default {
     },
     getPaperQuestion(pid) {
       let data = {
-        pid: pid
+        pid: pid,
+        uid: this.$store.state.uid
       }
       this.$http.post('paper/listPaperQuestion', data).then(res => {
         let response = res.data ? res.data : []

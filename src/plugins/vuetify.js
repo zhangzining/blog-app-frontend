@@ -10,8 +10,8 @@ export default new Vuetify({
   theme: {
     themes: {
       light: {
-        primary: '#B26AFC',
-        secondary: '#DCBEFB'
+        primary: '#E14242',
+        secondary: '#FF7575'
       },
     },
   },
