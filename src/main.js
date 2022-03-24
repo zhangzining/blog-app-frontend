@@ -17,7 +17,7 @@ Vue.prototype.$http = ajax
 
 import './css/index.css'
 
-new Vue({
+window.v = new Vue({
   router,
   store,
   vuetify,

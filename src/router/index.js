@@ -53,6 +53,9 @@ const routes = [
       {path: 'constantManage', component: () => import('../views/admin/ConstantManage.vue'),meta: {auth: true}},
       {path: 'systemMessageManage', component: () => import('../views/admin/SystemMessageManage.vue'),meta: {auth: true}},
       {path: 'userReportManage', component: () => import('../views/admin/UserReportManage.vue'),meta: {auth: true}},
+      {path: 'carouselManage', component: () => import('../views/admin/CarouselManage.vue'),meta: {auth: true}},
+      {path: 'newCarousel', component: () => import('../views/admin/NewCarousel.vue'),meta: {auth: true}},
+      {path: 'editCarousel', component: () => import('../views/admin/EditCarousel.vue'),meta: {auth: true}},
 
       {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
     ]
