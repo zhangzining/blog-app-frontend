@@ -6,7 +6,7 @@
         <v-spacer></v-spacer>
         <v-col cols="auto">
           <v-avatar size="160">
-            <v-img width="160px" height="160px" src="@/assets/logo-128.jpg"></v-img>
+            <v-img width="160px" height="160px" src="@/assets/i_main_out.png"></v-img>
           </v-avatar>
         </v-col>
         <v-spacer></v-spacer>

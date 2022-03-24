@@ -6,7 +6,7 @@
           <v-card class="text-center my-6 py-10">
             <v-card-text class="text-h3">页面走丢啦~</v-card-text>
             <v-card-text class="text-h1">404</v-card-text>
-            <v-img max-width="200px" aspect-ratio="1" src="@/assets/logo-128.jpg" class="mx-auto"></v-img>
+            <v-img max-width="200px" aspect-ratio="1" src="@/assets/i_main_out.png" class="mx-auto"></v-img>
             <v-card-text @click="$router.back()">点击返回</v-card-text>
           </v-card>
         </v-col>

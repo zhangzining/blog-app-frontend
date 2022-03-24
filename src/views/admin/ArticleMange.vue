@@ -75,9 +75,7 @@
           </template>
           <template v-slot:expanded-item="{ headers, item }">
             <!--            子菜单 表格-->
-            <td :colspan="headers.length" class="pa-0 full-width">
-              <p style="word-wrap: break-word" class="full-width" v-text="item.content"></p>
-            </td>
+            <td :colspan="headers.length" class="pa-3" v-html="item.content"></td>
           </template>
           <template v-slot:item.actions="{ item }">
             <v-icon
@@ -122,7 +120,7 @@
 </template>
 
 <script>
-import {rules,simpleCopy} from "../../util/util";
+import {rules,simpleCopy,b64_to_utf8} from "../../util/util";
 import {baseUrl, imgPrefixUrl} from "../../myConfig";
 import ShowBigImage from "../../components/ShowBigImage";
 
@@ -180,6 +178,11 @@ export default {
       }
       this.$http.post('article/listUserArticle', data).then(res => {
         this.articles = res.data?res.data:[]
+        this.articles.map(a=>{
+          if (a.content){
+            a.content = b64_to_utf8(a.content)
+          }
+        })
         this.total = res.total
         this.loading = false
       }).catch(res => {

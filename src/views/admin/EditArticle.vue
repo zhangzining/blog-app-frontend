@@ -21,6 +21,7 @@
         <v-col cols="12">
           <v-text-field
               label="标题"
+              ref="title"
               v-model="form.title"
               :rules="[rules.required,rules.maxLength(40)]"
               :counter="40"
@@ -28,6 +29,7 @@
         </v-col>
         <v-col cols="12">
           <v-textarea
+              ref="summary"
               label="文章简介"
               v-model="form.tags"
               :rules="[rules.maxLength(50)]"
@@ -35,22 +37,15 @@
           ></v-textarea>
         </v-col>
         <v-col cols="12">
-          <v-textarea
-              label="文章内容"
-              v-model="form.content"
-              :rules="[rules.maxLength(150)]"
-              :counter="150"
-          ></v-textarea>
+          <quill-editor
+              v-model="content"
+              :options="editorOption"
+              class="editor"
+              ref="myQuillEditor"
+              @change="onChange"
+          />
+          <div class="v-counter theme--light text-right mt-2 " :class="contentCounter>300?'red--text':''">{{contentCounter}} / 300</div>
         </v-col>
-<!--        <v-col sm="8" cols="12">-->
-<!--          <my-image-upload-->
-<!--              @onUpdate="onImgUpdate"-->
-<!--              :initImgs="this.oldPics"-->
-<!--          >-->
-
-<!--          </my-image-upload>-->
-<!--        </v-col>-->
-
       </v-row>
     </v-form>
     <v-overlay :value="overlay">
@@ -64,14 +59,19 @@
 </template>
 
 <script>
-import {printMsg, rules} from "../../util/util";
-import MyImageUpload from "../../components/MyImageUpload";
-import {simpleCopy} from "../../util/util";
+import {baseUrl, imgPrefixUrl} from "../../myConfig";
+import {Quill,quillEditor} from "vue-quill-editor";
+import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
+import {printMsg, rules,utf8_to_b64,b64_to_utf8,simpleCopy} from "../../util/util";
+
+Quill.register("modules/ImageExtend", ImageExtend);
 
 export default {
-  name: "EditProduction",
-  components: {MyImageUpload},
+  name: "EditArticle",
+  components:{quillEditor},
   data: () => ({
+    contentCounter:'0',
+    content:'',
     rules: rules,
     form: {
       aid:'',
@@ -80,9 +80,61 @@ export default {
       content: '',
     },
     overlay: false,
-    loading:false
+    loading:false,
+    editor:'',
+    // 富文本框参数设置
+    editorOption: {
+      modules: {
+        ImageExtend: {
+          loading: true,
+          name: "img",
+          size: 5,
+          action: baseUrl + "file/saveImageFD",
+          accept: "image/jpg, image/png, image/gif, image/jpeg",
+          response: (res) => {
+            printMsg(res,this)
+            return baseUrl + imgPrefixUrl + res;
+          },
+          headers: (xhr) => {
+            xhr.setRequestHeader("Authorization", window.localStorage.getItem("token"));
+          },
+          sizeError: () => {
+            alert("图片大小超过 5 M");
+          },
+
+        },
+        toolbar: {
+          container: [
+            [{'size': ['small', false, 'large']}],
+            ['bold', 'italic'],
+            [{'header': 1}, {'header': 2}],
+            [{'list': 'ordered'}, {'list': 'bullet'}],
+            [{'color': []}, {'background': []}],
+            [{'align': []}],
+            ['clean'],
+            ["link","image", "video"]
+          ],
+          handlers: {
+            image: function () {
+              QuillWatch.emit(this.quill.id);
+            },
+          },
+
+        },
+      }
+    }
   }),
   methods: {
+    processContent(){
+      // 处理content中的图片和链接的url
+      this.form.content = this.content.replace('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+    },
+    onChange(val){
+      this.contentCounter = val.quill.getLength()-1
+      this.editor = val
+    },
     submitAdd() {
       this.overlay = true
       this.doCommit()
@@ -106,11 +158,10 @@ export default {
       let data = {aid:this.form.aid}
       this.$http.post('article/listArticle', data).then(res => {
         res.data = res.data[0]
-        if (res.data.pictures){
-          res.data.pictures = res.data.pictureList
-        }
         simpleCopy(res.data,this.form)
-        this.oldPics = res.data.pictures
+        this.form.content = b64_to_utf8(this.form.content)
+        printMsg(this.form)
+        // this.form.content = this.form.content.replaceAll(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
         this.loading = false
       }).catch(res => {
         this.$emit("toast",res.msg)

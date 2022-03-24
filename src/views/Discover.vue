@@ -41,7 +41,7 @@
             <v-list-item v-for="(li,index) in productions" :key="index" :to="`/production/${li.pid}`">
               <v-list-item-avatar rounded size="70">
                 <v-img v-if="getImgPath(li.pictureList[0])" :src="getImgPath(li.pictureList[0])"></v-img>
-                <v-img v-else src="@/assets/index-logo.png"></v-img>
+                <v-img v-else src="@/assets/i_main_round.png"></v-img>
               </v-list-item-avatar>
 
               <v-list-item-content>
