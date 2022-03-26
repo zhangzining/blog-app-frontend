@@ -181,6 +181,7 @@ export default {
         this.articles.map(a=>{
           if (a.content){
             a.content = b64_to_utf8(a.content)
+            a.content = a.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
           }
         })
         this.total = res.total
