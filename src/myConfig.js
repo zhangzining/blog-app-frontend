@@ -1,8 +1,8 @@
 
 // request configurations
 // 后端api请求地址
-export let baseUrl='http://localhost:30086/api/'
-// export let baseUrl='https://zyw.zznzzn.cn/api/'
+// export let baseUrl='http://localhost:30086/api/'
+export let baseUrl='https://zyw.zznzzn.cn/api/'
 
 export let imgPrefixUrl = 'uploads/' // 图片引用路径
 export let timeOut=20000

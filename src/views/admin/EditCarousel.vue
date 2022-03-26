@@ -223,7 +223,7 @@ export default {
     types: [],
     brands: [],
     pictures: [],
-    pictureNew: [],
+    pictureNew: '',
     overlay: false,
     showChooseContent: false,
     tab: 0,
@@ -254,7 +254,7 @@ export default {
       if (imgs.new && imgs.new[0] && this.form.picture !== imgs.new[0]) {
         this.pictureNew = imgs.new[0]
       }
-      printMsg(this.pictureNew,this,'after')
+      printMsg(this.pictureNew.substring(0,30),this,'after')
     },
     submitAdd() {
       if (!this.$refs['title'].validate()){
@@ -268,9 +268,9 @@ export default {
 
       printMsg(this.form.picture)
 
-      if (this.pictureNew.length === 1) {
+      if (this.pictureNew) {
         this.overlay = true
-        let data = {base64File: this.form.picture}
+        let data = {base64File: this.pictureNew}
         this.$http.post('file/saveImage', data).then(res => {
           this.form.picture = res.data.fileName
           this.doCommit()
