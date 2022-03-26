@@ -141,8 +141,8 @@ export default {
   methods:{
     processContent(){
       // 处理content中的图片和链接的url
-      this.form.content = this.content.replace('target="_blank"','target="_self"')
-      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      this.form.content = this.content.replaceAll('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replaceAll(baseUrl+imgPrefixUrl,'')
       // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
     },
     getProductions() {

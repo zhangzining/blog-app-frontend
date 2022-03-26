@@ -332,8 +332,8 @@ export default {
         return
       }
       // 处理content中的图片和链接的url
-      content = content.replace('target="_blank"', 'target="_self"')
-      content = content.replace(baseUrl + imgPrefixUrl, '')
+      content = content.replaceAll('target="_blank"', 'target="_self"')
+      content = content.replaceAll(baseUrl + imgPrefixUrl, '')
 
       content = utf8_to_b64(content)
       return content
