@@ -103,7 +103,7 @@
                 <template v-slot:item.actions="{ item }">
                   <v-icon
                       class="mr-2"
-                      @click="choose('article',item.pid,item.title)"
+                      @click="choose('article',item.aid,item.title)"
                   >
                     mdi-checkbox-marked-circle-plus-outline
                   </v-icon>
@@ -129,7 +129,7 @@
                 <template v-slot:item.actions="{ item }">
                   <v-icon
                       class="mr-2"
-                      @click="choose('production',item.aid,item.title)"
+                      @click="choose('production',item.pid,item.title)"
                   >
                     mdi-checkbox-marked-circle-plus-outline
                   </v-icon>
