@@ -40,9 +40,9 @@ export default {
 
         // 跳转
         if (this.$route.query.redirect) {
-          this.$router.replace("/home/index?redirect=" + this.$route.query.redirect)
+          this.$router.replace("/admin/index?redirect=" + this.$route.query.redirect)
         }else{
-          this.$router.replace('/home/index')
+          this.$router.replace('/admin/index')
         }
       }).catch((err)=>{
         this.$store.commit('quit')

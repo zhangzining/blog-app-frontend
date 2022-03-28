@@ -13,9 +13,17 @@
 </template>
 
 <script>
+import {printMsg} from "../../util/util";
+
 export default {
   name: "Index",
-  mounted() {
+  beforeMount() {
+    printMsg(this.$route,this)
+    if (this.$route.query.redirect){
+      this.$router.push(this.$route.query.redirect)
+    }else{
+      this.getUnreadCount()
+    }
   }
 }
 </script>

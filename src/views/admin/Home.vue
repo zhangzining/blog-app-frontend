@@ -8,12 +8,6 @@
       <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
       <v-toolbar-title>乐乐学习通</v-toolbar-title>
       <v-spacer></v-spacer>
-      <v-btn to="/home/index" replace plain small>
-        <template v-slot:default>
-          <v-icon class="mr-1">mdi-apps</v-icon>
-          <span class="text-subtitle-1">进入应用</span>
-        </template>
-      </v-btn>
       <v-btn plain @click="logout" small>
         <template v-slot:default>
           <v-icon class="mr-1">mdi-logout-variant</v-icon>
