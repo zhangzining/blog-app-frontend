@@ -62,6 +62,22 @@
           ></v-text-field>
         </v-col>
         <v-col sm="4" cols="12">
+          <v-text-field
+              label="奖励分数"
+              type="number"
+              v-model="form.bonusScore"
+              :rules="[rules.required,rules.maxLength(20)]"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="4" cols="12">
+          <v-text-field
+              label="库存"
+              type="number"
+              v-model="form.stock"
+              :rules="[rules.required,rules.maxLength(10)]"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="4" cols="12">
           <v-textarea
               label="商品主要描述"
               v-model="form.usage"
@@ -108,6 +124,8 @@ export default {
       size: '',
       price: '',
       usage: '',
+      bonusScore: '',
+      stock: '',
       pictures: [],
     },
     newPics:[],
@@ -139,6 +157,10 @@ export default {
       this.newPics = imgs.new
     },
     submitAdd() {
+      if (!this.$refs['form1'].validate()){
+        return
+      }
+
       this.overlay = true
       if (this.newPics.length > 0) {
         let data = {base64Files: this.newPics}
@@ -151,7 +173,11 @@ export default {
           printMsg(res.msg,this)
         })
       } else {
-        this.form.pictures = this.oldPics.join(',')
+        if(this.oldPics instanceof Array){
+          this.form.pictures = this.oldPics.join(',')
+        }else{
+          this.form.pictures = ''
+        }
         this.doCommit()
       }
     },
@@ -162,7 +188,7 @@ export default {
       let data = this.form
       this.$http.post('production/updateProduction', data).then(res => {
         this.$emit('toast',"修改成功")
-        this.$emit('closeTab',{title:'修改商品',route:'/admin/editProduction'})
+        this.$emit('closeTab',{title:'修改商品'})
         this.overlay = false
       }).catch(res => {
         this.$emit("toast",res.msg)
@@ -178,7 +204,7 @@ export default {
           res.data.pictures = res.data.pictureList
         }
         simpleCopy(res.data,this.form)
-        this.oldPics = res.data.pictures
+        this.oldPics = res.data.pictures?res.data.pictures:[]
         this.loading = false
       }).catch(res => {
         this.$emit("toast",res.msg)

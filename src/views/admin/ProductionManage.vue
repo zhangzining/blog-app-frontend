@@ -150,6 +150,8 @@ export default {
       {text: '商品类型', value: 'type', align: 'center', sortable: false},
       {text: '商品规格', value: 'size', align: 'center', sortable: false,},
       {text: '商品参考价格', value: 'price', align: 'center', sortable: false,},
+      {text: '奖励分数', value: 'bonusScore', align: 'center', sortable: false},
+      {text: '库存', value: 'stock', align: 'center', sortable: false},
       {text: '商品主要描述', value: 'usage', align: 'center', sortable: false,},
       {text: '创建时间', value: 'createTime', align: 'center', sortable: false,},
       {text: '操作', value: 'actions', align: 'center', sortable: false,},

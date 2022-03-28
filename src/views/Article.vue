@@ -268,7 +268,7 @@ export default {
     },
     processContent() {
       // 处理content中的图片和链接的url
-      this.form.content = this.form.content.replace(/src="(.*?)"/, `src="${baseUrl + imgPrefixUrl}$1"`)
+      this.form.content = this.form.content.replaceAll(/src="(.*?)"/, `src="${baseUrl + imgPrefixUrl}$1"`)
     },
     addComment() {
       this.showAddComment = true;

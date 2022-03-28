@@ -27,6 +27,22 @@
               :counter="40"
           ></v-text-field>
         </v-col>
+        <v-col sm="6" cols="12">
+          <v-text-field
+              label="奖励时间(分钟)"
+              v-model="form.bonusTime"
+              :rules="[rules.required,rules.maxLength(30)]"
+              :counter="30"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="6" cols="12">
+          <v-text-field
+              label="奖励分数"
+              type="number"
+              v-model="form.bonusScore"
+              :rules="[rules.required,rules.maxLength(20)]"
+          ></v-text-field>
+        </v-col>
         <v-col cols="12">
           <v-textarea
               ref="summary"
@@ -38,7 +54,7 @@
         </v-col>
         <v-col cols="12">
           <quill-editor
-              v-model="content"
+              v-model="form.content"
               :options="editorOption"
               class="editor"
               ref="myQuillEditor"
@@ -71,12 +87,13 @@ export default {
   components:{quillEditor},
   data: () => ({
     contentCounter:'0',
-    content:'',
     rules: rules,
     form: {
       aid:'',
       title: '',
       tags: '',
+      bonusTime: '',
+      bonusScore: '',
       content: '',
     },
     overlay: false,
@@ -127,8 +144,8 @@ export default {
   methods: {
     processContent(){
       // 处理content中的图片和链接的url
-      this.form.content = this.content.replace('target="_blank"','target="_self"')
-      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      this.form.content = this.form.content.replaceAll('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replaceAll(baseUrl+imgPrefixUrl,'')
       // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
     },
     onChange(val){
@@ -136,12 +153,22 @@ export default {
       this.editor = val
     },
     submitAdd() {
+      if (!this.$refs['form1'].validate()){
+        return
+      }
+
       this.overlay = true
       this.doCommit()
     },
     doCommit() {
+      this.processContent()
       printMsg("准备提交的数据：",this)
       printMsg(this.form,this)
+
+      // 对内容进行base64编码
+      if (this.form.content){
+        this.form.content = utf8_to_b64(this.form.content)
+      }
 
       let data = this.form
       this.$http.post('article/updateArticle', data).then(res => {
@@ -160,8 +187,8 @@ export default {
         res.data = res.data[0]
         simpleCopy(res.data,this.form)
         this.form.content = b64_to_utf8(this.form.content)
-        printMsg(this.form)
-        // this.form.content = this.form.content.replaceAll(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+        printMsg(this.form.content.replaceAll(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`))
+        this.form.content = this.form.content.replaceAll(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`)
         this.loading = false
       }).catch(res => {
         this.$emit("toast",res.msg)

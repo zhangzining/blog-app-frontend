@@ -22,6 +22,22 @@
               :counter="40"
           ></v-text-field>
         </v-col>
+        <v-col sm="6" cols="12">
+          <v-text-field
+              label="奖励时间(分钟)"
+              v-model="form.bonusTime"
+              :rules="[rules.required,rules.maxLength(30)]"
+              :counter="30"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="6" cols="12">
+          <v-text-field
+              label="奖励分数"
+              type="number"
+              v-model="form.bonusScore"
+              :rules="[rules.required,rules.maxLength(20)]"
+          ></v-text-field>
+        </v-col>
         <v-col cols="12">
           <v-textarea
               label="文章简介"
@@ -74,6 +90,8 @@ export default {
     form: {
       title: '',
       tags: '',
+      bonusTime: '',
+      bonusScore: '',
       content: '',
       type:'article',
       publisher: '',
@@ -126,11 +144,15 @@ export default {
   methods: {
     processContent(){
       // 处理content中的图片和链接的url
-      this.form.content = this.content.replace('target="_blank"','target="_self"')
-      this.form.content = this.form.content.replace(baseUrl+imgPrefixUrl,'')
+      this.form.content = this.content.replaceAll('target="_blank"','target="_self"')
+      this.form.content = this.form.content.replaceAll(baseUrl+imgPrefixUrl,'')
       // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
     },
     submitAdd() {
+      if (!this.$refs['form1'].validate()){
+        return
+      }
+
       this.overlay = true
       this.doCommit()
     },

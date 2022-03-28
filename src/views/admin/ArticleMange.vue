@@ -134,6 +134,8 @@ export default {
     headers: [
       {text: '文章标题', value: 'title', align: 'center', sortable: false},
       {text: '文章简介', value: 'tags', align: 'center', sortable: false},
+      {text: '奖励时间(分钟)', value: 'bonusTime', align: 'center', sortable: false},
+      {text: '奖励分数', value: 'bonusScore', align: 'center', sortable: false},
       {text: '创建时间', value: 'createTime', align: 'center', sortable: false,},
       {text: '操作', value: 'actions', align: 'center', sortable: false,},
       {text: '', value: 'data-table-expand', align: 'center', sortable: false,},
@@ -181,7 +183,7 @@ export default {
         this.articles.map(a=>{
           if (a.content){
             a.content = b64_to_utf8(a.content)
-            a.content = a.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
+            a.content = a.content.replace(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`)
           }
         })
         this.total = res.total

@@ -57,6 +57,22 @@
           ></v-text-field>
         </v-col>
         <v-col sm="4" cols="12">
+          <v-text-field
+              label="奖励分数"
+              type="number"
+              v-model="form.bonusScore"
+              :rules="[rules.required,rules.maxLength(20)]"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="4" cols="12">
+          <v-text-field
+              label="库存"
+              type="number"
+              v-model="form.stock"
+              :rules="[rules.required,rules.maxLength(10)]"
+          ></v-text-field>
+        </v-col>
+        <v-col sm="4" cols="12">
           <v-textarea
               label="商品主要描述"
               v-model="form.usage"
@@ -100,6 +116,8 @@ export default {
       size: '',
       price: '',
       usage: '',
+      bonusScore: '',
+      stock: '',
       pictures: [],
     },
     types: [],
@@ -128,6 +146,10 @@ export default {
       this.form.pictures = imgs.new
     },
     submitAdd() {
+      if (!this.$refs['form1'].validate()){
+        return
+      }
+
       this.overlay = true
       if (this.form.pictures.length > 0) {
         let data = {base64Files: this.form.pictures}
@@ -139,6 +161,7 @@ export default {
           printMsg(res.msg,this)
         })
       } else {
+        this.form.pictures = ''
         this.doCommit()
       }
     },
