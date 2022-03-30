@@ -176,6 +176,7 @@ export default {
     types: [
       {value:'limited',valueName:"限时"},
       {value:'unlimited',valueName:"不限时"},
+      {value: 'today', valueName: "每日答题"},
     ],
     brands: [],
     picScale: 95,
@@ -218,6 +219,7 @@ export default {
         this.papers = this.papers.map(a=>{
           if (a.type === 'limited') a.type = "限时"
           if (a.type === 'unlimited') a.type = "不限时"
+          if (a.type === 'today') a.type = "每日答题"
           a.expireTime = a.expireTime.replace('T',' ')
           return a
         })

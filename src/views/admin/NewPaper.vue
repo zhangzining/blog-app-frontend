@@ -326,6 +326,7 @@ export default {
     types: [
       {value: 'limited', valueName: "限时"},
       {value: 'unlimited', valueName: "不限时"},
+      {value: 'today', valueName: "每日答题"},
     ],
     questionTypes: [
       {value: 'single', valueName: "单选"},
