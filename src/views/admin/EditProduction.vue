@@ -74,7 +74,7 @@
               label="库存"
               type="number"
               v-model="form.stock"
-              :rules="[rules.required,rules.maxLength(10)]"
+              :rules="[rules.required]"
           ></v-text-field>
         </v-col>
         <v-col sm="4" cols="12">
@@ -184,6 +184,10 @@ export default {
     doCommit() {
       printMsg("准备提交的数据：",this)
       printMsg(this.form,this)
+
+      if (this.form.pictures.indexOf(",") === 0){
+        this.form.pictures = this.form.pictures.substring(1,this.form.pictures.length)
+      }
 
       let data = this.form
       this.$http.post('production/updateProduction', data).then(res => {

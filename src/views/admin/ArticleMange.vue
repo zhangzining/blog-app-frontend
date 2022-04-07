@@ -85,9 +85,15 @@
               mdi-pencil
             </v-icon>
             <v-icon
+                class="mr-2"
                 @click="simpleCopy(item,formDel);DelDialog=true"
             >
               mdi-delete
+            </v-icon>
+            <v-icon
+                @click="showImg(item.coverImage)"
+            >
+              mdi-panorama-variant
             </v-icon>
           </template>
         </v-data-table>
@@ -152,7 +158,7 @@ export default {
     brands: [],
     picScale: 95,
     showBigImg:false,
-    imgSrc:false,
+    imgSrc:'',
     DelDialog:false,
   }),
   watch: {
@@ -185,6 +191,9 @@ export default {
             a.content = b64_to_utf8(a.content)
             a.content = a.content.replace(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`)
           }
+          if (a.tags.length > 0){
+            a.tags = a.tags.substring(0,10)+"..."
+          }
         })
         this.total = res.total
         this.loading = false
@@ -195,14 +204,7 @@ export default {
     },
     showImg:function (img){
       this.showBigImg = true
-      this.imgSrc = img
-    },
-    existedImgs(item){
-      if (item.pictureList){
-        return item.pictureList.map(a=>baseUrl+imgPrefixUrl+a)
-      }else{
-        return []
-      }
+      this.imgSrc = baseUrl+imgPrefixUrl+img
     },
     goEditArticle(item){
       this.$emit('newTab', {title: '修改文章', route: '/admin/editArticle?aid='+item.aid})

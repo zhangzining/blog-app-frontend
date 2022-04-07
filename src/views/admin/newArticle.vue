@@ -48,6 +48,14 @@
               :counter="50"
           ></v-textarea>
         </v-col>
+        <v-col sm="12" cols="12">
+          <my-image-upload
+              max-count="1"
+              @onUpdate="onImgUpdate"
+          >
+
+          </my-image-upload>
+        </v-col>
         <v-col cols="12">
           <quill-editor
               v-model="content"
@@ -77,12 +85,14 @@ import {Quill,quillEditor} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
 import {printMsg, rules,utf8_to_b64} from "../../util/util";
 
+import MyImageUpload from "../../components/MyImageUpload";
+
 Quill.register("modules/ImageExtend", ImageExtend);
 
 
 export default {
   name: "newArticle",
-  components:{quillEditor},
+  components:{quillEditor,MyImageUpload},
   data: () => ({
     contentCounter:'0',
     content:'',
@@ -95,6 +105,7 @@ export default {
       content: '',
       type:'article',
       publisher: '',
+      coverImage: '',
     },
     pictures: [],
     overlay: false,
@@ -148,13 +159,35 @@ export default {
       this.form.content = this.form.content.replaceAll(baseUrl+imgPrefixUrl,'')
       // this.form.content = this.form.content.replace(/src="(.*?)"/,`src="${baseUrl+imgPrefixUrl}$1"`)
     },
+    onImgUpdate(imgs) {
+      if (imgs.new) {
+        printMsg('new images: ' + imgs.new,this)
+      }
+      if (imgs.old) {
+        printMsg('old images: ' + imgs.old,this)
+      }
+      this.pictures = imgs.new
+    },
     submitAdd() {
       if (!this.$refs['form1'].validate()){
         return
       }
 
       this.overlay = true
-      this.doCommit()
+
+      if (this.pictures.length > 0) {
+        let data = {base64Files: this.pictures}
+        this.$http.post('file/saveImages', data).then(res => {
+          this.form.coverImage = res.data.map(a => a.fileName).join(',')
+          this.doCommit()
+        }).catch(res => {
+          this.overlay = false
+          printMsg(res.msg,this)
+        })
+      } else {
+        this.pictures = ''
+        this.doCommit()
+      }
     },
     onChange(val){
       this.contentCounter = val.quill.getLength()-1
@@ -177,7 +210,7 @@ export default {
       }
 
       if(!this.form.tags){
-        this.form.tags = this.editor.quill.getText().trim()
+        this.form.tags = this.editor.quill.getText().trim().replaceAll("\n"," ").substring(0,50)
       }
 
       printMsg("准备提交的数据：",this)

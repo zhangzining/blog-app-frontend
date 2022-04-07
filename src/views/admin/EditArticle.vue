@@ -52,6 +52,15 @@
               :counter="50"
           ></v-textarea>
         </v-col>
+        <v-col sm="12" cols="12">
+          <my-image-upload
+              max-count="1"
+              @onUpdate="onImgUpdate"
+              :init-imgs="oldPics"
+          >
+
+          </my-image-upload>
+        </v-col>
         <v-col cols="12">
           <quill-editor
               v-model="form.content"
@@ -79,12 +88,13 @@ import {baseUrl, imgPrefixUrl} from "../../myConfig";
 import {Quill,quillEditor} from "vue-quill-editor";
 import {ImageExtend, QuillWatch} from "quill-image-super-solution-module";
 import {printMsg, rules,utf8_to_b64,b64_to_utf8,simpleCopy} from "../../util/util";
+import MyImageUpload from "../../components/MyImageUpload";
 
 Quill.register("modules/ImageExtend", ImageExtend);
 
 export default {
   name: "EditArticle",
-  components:{quillEditor},
+  components:{quillEditor,MyImageUpload},
   data: () => ({
     contentCounter:'0',
     rules: rules,
@@ -95,7 +105,10 @@ export default {
       bonusTime: '',
       bonusScore: '',
       content: '',
+      coverImage: '',
     },
+    newPics:[],
+    oldPics:[],
     overlay: false,
     loading:false,
     editor:'',
@@ -152,13 +165,39 @@ export default {
       this.contentCounter = val.quill.getLength()-1
       this.editor = val
     },
+    onImgUpdate(imgs) {
+      if (imgs.new) {
+        printMsg('new images: ' + imgs.new,this)
+      }
+      if (imgs.old) {
+        printMsg('old images: ' + imgs.old,this)
+      }
+      this.newPics = imgs.new
+    },
     submitAdd() {
       if (!this.$refs['form1'].validate()){
         return
       }
 
       this.overlay = true
-      this.doCommit()
+      if (this.newPics.length > 0) {
+        let data = {base64Files: this.newPics}
+        this.$http.post('file/saveImages', data).then(res => {
+          this.newPics = res.data.map(a => a.fileName).join(',')
+          this.form.coverImage = [this.oldPics.join(','),this.newPics].join(',')
+          this.doCommit()
+        }).catch(res => {
+          this.overlay = false
+          printMsg(res.msg,this)
+        })
+      } else {
+        if(this.oldPics instanceof Array){
+          this.form.coverImage = this.oldPics.join(',')
+        }else{
+          this.form.coverImage = ''
+        }
+        this.doCommit()
+      }
     },
     doCommit() {
       this.processContent()
@@ -168,6 +207,10 @@ export default {
       // 对内容进行base64编码
       if (this.form.content){
         this.form.content = utf8_to_b64(this.form.content)
+      }
+
+      if (this.form.coverImage.indexOf(",") === 0){
+        this.form.coverImage = this.form.coverImage.substring(1,this.form.coverImage.length)
       }
 
       let data = this.form
@@ -189,6 +232,7 @@ export default {
         this.form.content = b64_to_utf8(this.form.content)
         printMsg(this.form.content.replaceAll(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`))
         this.form.content = this.form.content.replaceAll(/src="(.*?)"/g,`src="${baseUrl+imgPrefixUrl}$1"`)
+        this.oldPics = new Array(res.data.coverImage)
         this.loading = false
       }).catch(res => {
         this.$emit("toast",res.msg)

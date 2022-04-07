@@ -36,20 +36,6 @@ const routes = [
     ]
   },
   {path: '*', name: 'NotFound', component: () => import("../views/NotFound.vue")},
-  // {path: '/space/receiving', component: () => import('../views/Receivings.vue'),meta: {auth: true}}, // auth true
-  // {path: '/item/:itemid', component: () => import('../views/Item.vue'),meta: {auth: true}}, // auth true
-  // {path: '/user/:uuid', component: () => import('../views/User.vue'),meta: {auth: true}}, // auth true
-  //
-  // {path: '/favourites', component: () => import('../views/Favourite.vue'), meta: {auth: true}},
-  // {path: '/chat/:uuid', component: () => import('../views/Chat.vue'), meta: {auth: true}},
-  // {path: '/chat', component: () => import('../views/Chat.vue'), meta: {auth: true}},
-  // {path: '/orders/:status', component: () => import('../views/Orders.vue'), meta: {auth: true}},
-  //
-  //
-  // {path: '/publish/newpub', component: () => import('../views/PublishNew.vue'), meta: {auth: true}},
-  // {path: '/publish', component: () => import('../views/Publish.vue'), meta: {auth: true}},
-  // {path: '/publish/:itemid', component: () => import('../views/PublishedItem.vue'),meta: {auth: true}}, // auth true
-  // {path: '/publish/modify/:itemid', component: () => import('../views/ItemModify.vue'),meta: {auth: true}}, // auth true
 ]
 
 const router = new VueRouter({

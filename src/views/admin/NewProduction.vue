@@ -82,6 +82,7 @@
         </v-col>
         <v-col sm="8" cols="12">
           <my-image-upload
+              max-count="5"
               @onUpdate="onImgUpdate"
           >
 
